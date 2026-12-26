@@ -7,13 +7,17 @@ import type {
   BackendStatus,
   CreateEditionInput,
   CreateUserInput,
+  DraftLog,
   EditionDetail,
+  EditionStatus,
   EditionSummary,
   HealthResponse,
   HistoryResponse,
+  Participant,
   ParticipantInput,
   PickUpdateInput,
   RegisterInput,
+  RunSnakeDraftInput,
   UpdateUserInput,
 } from '../types';
 import { offlineStore } from './offlineStore';
@@ -596,14 +600,18 @@ export class NecroporraApiClient {
     this.requireLiveBackend();
     const payload: {
       year: number;
-      status: 'active' | 'finished';
+      status: EditionStatus;
       copyRulesFromYear?: number;
+      copyParticipantsFromYear?: number;
     } = {
       year: input.year,
       status: input.status ?? 'active',
     };
     if (typeof input.copyFromYear === 'number') {
       payload.copyRulesFromYear = input.copyFromYear;
+    }
+    if (typeof input.copyParticipantsFromYear === 'number') {
+      payload.copyParticipantsFromYear = input.copyParticipantsFromYear;
     }
     return this.request<EditionDetail>('/api/editions', {
       method: 'POST',
@@ -613,13 +621,64 @@ export class NecroporraApiClient {
 
   async updateEditionStatus(
     year: number,
-    status: 'active' | 'finished',
+    status: EditionStatus,
   ): Promise<EditionDetail> {
     this.requireLiveBackend();
     return this.request<EditionDetail>(`/api/editions/${year}`, {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     });
+  }
+
+  async updateCandidatePool(
+    participantId: number,
+    candidates: string[],
+  ): Promise<EditionDetail> {
+    this.requireLiveBackend();
+    const res = await this.request<
+      EditionDetail | { edition: EditionDetail; participant?: Participant }
+    >(`/api/participants/${participantId}/candidates`, {
+      method: 'PUT',
+      body: JSON.stringify({ candidates }),
+    });
+    if ('edition' in res && res.edition) {
+      return res.edition;
+    }
+    return res as EditionDetail;
+  }
+
+  async runSnakeDraft(
+    year: number,
+    options?: RunSnakeDraftInput,
+  ): Promise<EditionDetail> {
+    this.requireLiveBackend();
+    const res = await this.request<
+      EditionDetail | { edition: EditionDetail; draftLog?: DraftLog }
+    >(`/api/editions/${year}/run-draft`, {
+      method: 'POST',
+      body: JSON.stringify(options ?? {}),
+    });
+    if ('edition' in res && res.edition) {
+      if (res.draftLog && !res.edition.draftLog) {
+        return { ...res.edition, draftLog: res.draftLog };
+      }
+      return res.edition;
+    }
+    return res as EditionDetail;
+  }
+
+  async reopenDraft(year: number): Promise<EditionDetail> {
+    this.requireLiveBackend();
+    const res = await this.request<EditionDetail | { edition: EditionDetail }>(
+      `/api/editions/${year}/reopen-draft`,
+      {
+        method: 'POST',
+      },
+    );
+    if ('edition' in res && res.edition) {
+      return res.edition;
+    }
+    return res as EditionDetail;
   }
 
   async createParticipant(

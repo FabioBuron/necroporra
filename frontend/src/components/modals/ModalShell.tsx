@@ -23,24 +23,36 @@ export function ModalShell({
       if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [onClose]);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-5"
       role="dialog"
       aria-modal="true"
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.11] bg-[#111218] shadow-editorial ${maxWidthClass}`}
+        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-white/[0.11] bg-[#111218] shadow-editorial sm:max-h-[90vh] sm:rounded-2xl sm:border ${maxWidthClass}`}
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile Drag Handle */}
+        <div className="flex justify-center bg-[#151722] pb-0.5 pt-2.5 sm:hidden">
+          <div className="h-1 w-10 rounded-full bg-white/20" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] bg-[#151722] px-5 py-4">
-          <div className="min-w-0">
-            <h2 className="font-display text-xl font-semibold text-zinc-50">
+        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] bg-[#151722] px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="min-w-0 pt-0.5">
+            <h2 className="font-display text-lg font-semibold leading-snug text-zinc-50 sm:text-xl">
               {title}
             </h2>
             {subtitle && (
@@ -51,18 +63,20 @@ export function ModalShell({
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-white/10 hover:text-zinc-100"
+            className="-mr-1.5 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition hover:bg-white/10 hover:text-zinc-100 active:scale-95"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5 sm:h-4 sm:w-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+          {children}
+        </div>
 
-        {/* Footer */}
+        {/* Sticky Footer */}
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.08] bg-[#14161f] px-5 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.08] bg-[#14161f] px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:py-3.5">
             {footer}
           </div>
         )}

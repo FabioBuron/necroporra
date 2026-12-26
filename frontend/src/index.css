@@ -20,11 +20,21 @@
       radial-gradient(ellipse 50% 35% at 92% 10%, rgba(225, 29, 72, 0.05), transparent 60%);
     background-attachment: fixed;
     min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal swipeable strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom sleek dark scrollbars */

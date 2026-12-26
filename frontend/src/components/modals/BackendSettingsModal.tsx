@@ -142,7 +142,7 @@ export function BackendSettingsModal({
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder={DEFAULT_API_URL}
-              className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 font-mono text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 font-mono text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
             />
           </div>
 

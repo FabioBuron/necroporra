@@ -47,6 +47,10 @@ export function canApplyDraftOrder(user: AuthUser | null | undefined): boolean {
   return isAdmin(user);
 }
 
+export function canRunDraft(user: AuthUser | null | undefined): boolean {
+  return isAdmin(user);
+}
+
 export function canAddAnyParticipant(user: AuthUser | null | undefined): boolean {
   return isAdmin(user);
 }
@@ -66,7 +70,7 @@ export function canEditParticipant(
 ): boolean {
   if (!user || !user.isActive || !participant || !edition) return false;
   if (user.role === 'admin') return true;
-  if (edition.status !== 'active') return false;
+  if (edition.status !== 'active' && edition.status !== 'draft') return false;
   return isOwnParticipant(user, participant);
 }
 
@@ -78,6 +82,19 @@ export function canEditPickDetails(
   return canEditParticipant(user, participant, edition);
 }
 
+export function canEditCandidates(
+  user: AuthUser | null | undefined,
+  participant: Pick<Participant, 'name'> | null | undefined,
+  edition: Pick<EditionDetail, 'status'> | null | undefined,
+): boolean {
+  if (!user || !user.isActive || !participant || !edition) return false;
+  if (user.role === 'admin') {
+    return edition.status === 'draft' || edition.status === 'active';
+  }
+  if (edition.status !== 'draft') return false;
+  return isOwnParticipant(user, participant);
+}
+
 export function canSelfEnroll(
   user: AuthUser | null | undefined,
   edition: Pick<EditionDetail, 'status' | 'participants'> | null | undefined,
@@ -85,7 +102,7 @@ export function canSelfEnroll(
   if (!user || !user.isActive || user.role !== 'participant' || !edition) {
     return false;
   }
-  if (edition.status !== 'active') return false;
+  if (edition.status !== 'active' && edition.status !== 'draft') return false;
   const linkedName = user.participantName?.trim();
   if (!linkedName) return false;
   return !edition.participants.some((p) =>

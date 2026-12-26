@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AuthUser, EditionDetail, Participant } from '../../types';
+import type { AuthUser, EditionDetail, EditionStatus, Participant } from '../../types';
 import {
   canAddAnyParticipant,
   canApplyDraftOrder,
   canDeleteParticipant,
+  canEditCandidates,
   canEditParticipant,
   canEditPickDetails,
   canManageBackupOrReset,
   canManageEditions,
   canManageUsers,
+  canRunDraft,
   canScorePick,
   canSelfEnroll,
   isAdmin,
@@ -36,11 +38,12 @@ function makeParticipant(name: string, id = 1): Participant {
     hitsCount: 0,
     nationalCount: 3,
     candidatePool: [],
+    candidatePoolCount: 0,
   };
 }
 
 function makeEdition(
-  status: 'active' | 'finished',
+  status: EditionStatus,
   participantNames: string[],
 ): Pick<EditionDetail, 'status' | 'participants'> {
   return {
@@ -169,6 +172,36 @@ describe('RBAC permissions helpers', () => {
     expect(canManageBackupOrReset(adminUser)).toBe(true);
     // Admin uses "+ Añadir participante", not participant self-enroll
     expect(canSelfEnroll(adminUser, activeWithoutFabio)).toBe(false);
+  });
+
+  it('enforces draft-phase permissions for candidate pools, self-enroll, and running snake draft', () => {
+    const draft2027 = makeEdition('draft', ['Alba', 'Burón', 'Fabio']);
+    const draftWithoutFabio = makeEdition('draft', ['Alba', 'Burón']);
+
+    // Public viewer: read-only
+    expect(canEditCandidates(null, fabio, draft2027)).toBe(false);
+    expect(canRunDraft(null)).toBe(false);
+    expect(canSelfEnroll(null, draftWithoutFabio)).toBe(false);
+
+    // Participant in draft edition: can edit own candidate pool, own participant, and self-enroll
+    expect(canEditCandidates(fabioUser, fabio, draft2027)).toBe(true);
+    expect(canEditCandidates(buronAccentUser, buron, draft2027)).toBe(true);
+    expect(canEditCandidates(fabioUser, alba, draft2027)).toBe(false);
+    expect(canEditParticipant(fabioUser, fabio, draft2027)).toBe(true);
+    expect(canEditParticipant(fabioUser, alba, draft2027)).toBe(false);
+    expect(canSelfEnroll(fabioUser, draftWithoutFabio)).toBe(true);
+    expect(canSelfEnroll(fabioUser, draft2027)).toBe(false);
+
+    // Participant cannot edit candidate pool once active or finished, and can never run draft
+    expect(canEditCandidates(fabioUser, fabio, active2026)).toBe(false);
+    expect(canEditCandidates(fabioUser, fabio, finished2025)).toBe(false);
+    expect(canRunDraft(fabioUser)).toBe(false);
+
+    // Admin: can edit any participant's candidates in draft & active (not finished), and run draft
+    expect(canEditCandidates(adminUser, alba, draft2027)).toBe(true);
+    expect(canEditCandidates(adminUser, alba, active2026)).toBe(true);
+    expect(canEditCandidates(adminUser, alba, finished2025)).toBe(false);
+    expect(canRunDraft(adminUser)).toBe(true);
   });
 });
 
@@ -347,5 +380,76 @@ describe('NecroporraApiClient auth token & session lifecycle', () => {
     await client.logout();
     expect(client.getAuthToken()).toBeNull();
     expect(storageMap.has(AUTH_TOKEN_STORAGE_KEY)).toBe(false);
+  });
+
+  it('calls draft endpoints (createEdition with participants, updateCandidatePool, runSnakeDraft, reopenDraft)', async () => {
+    const calls: { url: string; method: string; body: unknown }[] = [];
+    const stubEdition = { year: 2027, status: 'draft', participants: [] };
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({ url, method, body });
+
+      if (url.endsWith('/api/health')) {
+        return jsonResponse({ ok: true, auth: { registrationEnabled: true } });
+      }
+      if (url.endsWith('/api/editions') && method === 'POST') {
+        return jsonResponse(stubEdition, 201);
+      }
+      if (url.endsWith('/api/participants/7/candidates') && method === 'PUT') {
+        return jsonResponse({ edition: stubEdition });
+      }
+      if (url.endsWith('/api/editions/2027/run-draft') && method === 'POST') {
+        return jsonResponse({
+          edition: { ...stubEdition, status: 'active' },
+          draftLog: {
+            executedAt: '2027-01-01T00:00:00.000Z',
+            forcedByAdmin: true,
+            executedBy: 'admin',
+            order: [],
+            turns: [],
+            totalCollisionsSkipped: 2,
+            unfilledSlots: 0,
+          },
+        });
+      }
+      if (url.endsWith('/api/editions/2027/reopen-draft') && method === 'POST') {
+        return jsonResponse({ edition: stubEdition });
+      }
+      return jsonResponse({ error: 'Unhandled' }, 500);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new NecroporraApiClient();
+    await client.init();
+
+    await client.createEdition({
+      year: 2027,
+      status: 'draft',
+      copyFromYear: 2026,
+      copyParticipantsFromYear: 2026,
+    });
+    expect(calls[1].body).toEqual({
+      year: 2027,
+      status: 'draft',
+      copyRulesFromYear: 2026,
+      copyParticipantsFromYear: 2026,
+    });
+
+    await client.updateCandidatePool(7, ['Famoso 1', 'Famoso 2']);
+    expect(calls[2]).toMatchObject({
+      method: 'PUT',
+      body: { candidates: ['Famoso 1', 'Famoso 2'] },
+    });
+
+    const afterDraft = await client.runSnakeDraft(2027, { force: true });
+    expect(afterDraft.status).toBe('active');
+    expect(afterDraft.draftLog?.totalCollisionsSkipped).toBe(2);
+    expect(calls[3].body).toEqual({ force: true });
+
+    const reopened = await client.reopenDraft(2027);
+    expect(reopened.status).toBe('draft');
   });
 });

@@ -242,7 +242,7 @@ export function AccountModal({
               autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+              className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -260,7 +260,7 @@ export function AccountModal({
                 autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -277,7 +277,7 @@ export function AccountModal({
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
             </div>
           </div>

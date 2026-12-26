@@ -156,7 +156,9 @@ export function PicksMatrixTable({
                   className={`group transition-colors hover:bg-white/[0.025] ${
                     isHighlighted
                       ? 'row-flash-highlight bg-[#e5b869]/[0.06]'
-                      : isOwn && edition.status === 'active'
+                      : isOwn &&
+                          (edition.status === 'active' ||
+                            edition.status === 'draft')
                         ? 'bg-[#e5b869]/[0.025]'
                         : ''
                   }`}
@@ -178,7 +180,9 @@ export function PicksMatrixTable({
                           >
                             {participant.name}
                           </span>
-                          {isOwn && edition.status === 'active' && (
+                          {isOwn &&
+                            (edition.status === 'active' ||
+                              edition.status === 'draft') && (
                             <span className="shrink-0 rounded-full border border-[#e5b869]/45 bg-[#e5b869]/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#f3d497]">
                               Tu equipo
                             </span>

@@ -350,7 +350,7 @@ export function PickScoreModal({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ej. Joaquín Sabina"
-            className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
           />
         </div>
 
@@ -457,7 +457,7 @@ export function PickScoreModal({
                         max="20"
                         value={points}
                         onChange={(e) => setPoints(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-1.5 font-mono text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-1.5 font-mono text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                       />
                     </div>
                     <div>
@@ -468,7 +468,7 @@ export function PickScoreModal({
                         type="date"
                         value={deathDate}
                         onChange={(e) => setDeathDate(e.target.value)}
-                        className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-1.5 font-mono text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+                        className="mt-1 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-1.5 font-mono text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                       />
                     </div>
                   </div>
@@ -507,7 +507,7 @@ export function PickScoreModal({
                   value={sourceUrl}
                   onChange={(e) => setSourceUrl(e.target.value)}
                   placeholder="https://elpais.com/..."
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -520,7 +520,7 @@ export function PickScoreModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Observaciones, edad confirmada, contexto..."
-                  className="mt-1.5 w-full resize-none rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full resize-none rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
               </div>
             </div>

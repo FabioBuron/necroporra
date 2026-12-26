@@ -44,6 +44,7 @@ import {
   updateAppSettings,
   withTransaction,
 } from './db.js';
+import { executeSnakeDraft } from './draft.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -152,8 +153,8 @@ function validateYear(rawYear) {
 }
 
 function validateStatus(status) {
-  if (status !== 'active' && status !== 'finished') {
-    throw httpError(400, "Status must be 'active' or 'finished'");
+  if (status !== 'draft' && status !== 'active' && status !== 'finished') {
+    throw httpError(400, "Status must be 'draft', 'active' or 'finished'");
   }
   return status;
 }
@@ -772,6 +773,30 @@ export function createApp({
     res.json({ settings });
   });
 
+  function hasScoredPicksInEdition(year) {
+    const row = db
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM picks pk
+         JOIN participants pt ON pt.id = pk.participant_id
+         WHERE pt.edition_year = ? AND (pk.is_deceased = 1 OR pk.points > 0)`
+      )
+      .get(year);
+    return Number(row?.count ?? 0) > 0;
+  }
+
+  function insertEmptyPicks(participantId) {
+    const insertPick = db.prepare(
+      `INSERT INTO picks (
+        participant_id, slot, name, points, is_deceased, is_national,
+        age_bracket, death_date, source_url, notes
+      ) VALUES (?, ?, '', 0, 0, 0, NULL, '', '', '')`
+    );
+    for (let slot = 1; slot <= 8; slot += 1) {
+      insertPick.run(participantId, slot);
+    }
+  }
+
   app.get('/api/editions', (_req, res) => {
     res.json({ editions: getEditionSummaries(db) });
   });
@@ -779,7 +804,7 @@ export function createApp({
   app.post('/api/editions', requireAdmin, (req, res) => {
     const body = req.body ?? {};
     const year = validateYear(body.year);
-    const status = body.status !== undefined ? validateStatus(body.status) : 'active';
+    const status = body.status !== undefined ? validateStatus(body.status) : 'draft';
 
     const existing = db.prepare('SELECT year FROM editions WHERE year = ?').get(year);
     if (existing) {
@@ -805,16 +830,58 @@ export function createApp({
       }
     }
 
-    db.prepare(
-      `INSERT INTO editions (year, status, rules_json) VALUES (?, ?, ?)`
-    ).run(year, status, JSON.stringify(rules));
+    if (
+      status === 'draft' &&
+      (!Number.isFinite(Number(rules.candidatePoolSize)) || Number(rules.candidatePoolSize) < 1)
+    ) {
+      rules = { ...rules, candidatePoolSize: 15 };
+    }
 
-    res.status(201).json(getEditionDetail(db, year));
+    let participantsToCopy = [];
+    if (body.copyParticipantsFromYear !== undefined && body.copyParticipantsFromYear !== null) {
+      const sourceParticipantsYear = validateYear(body.copyParticipantsFromYear);
+      const sourceEdition = db
+        .prepare('SELECT year FROM editions WHERE year = ?')
+        .get(sourceParticipantsYear);
+      if (!sourceEdition) {
+        throw httpError(404, `Source edition ${sourceParticipantsYear} not found`);
+      }
+      participantsToCopy = db
+        .prepare(
+          `SELECT name, draft_order
+           FROM participants
+           WHERE edition_year = ?
+           ORDER BY draft_order ASC, id ASC`
+        )
+        .all(sourceParticipantsYear);
+    }
+
+    withTransaction(db, () => {
+      db.prepare(
+        `INSERT INTO editions (year, status, rules_json) VALUES (?, ?, ?)`
+      ).run(year, status, JSON.stringify(rules));
+
+      const insertParticipant = db.prepare(
+        `INSERT INTO participants (edition_year, name, draft_order, captain_slot, candidate_pool_json)
+         VALUES (?, ?, ?, 1, '[]')`
+      );
+
+      for (const [idx, src] of participantsToCopy.entries()) {
+        const draftOrder =
+          Number.isInteger(Number(src.draft_order)) && Number(src.draft_order) > 0
+            ? Number(src.draft_order)
+            : idx + 1;
+        const result = insertParticipant.run(year, String(src.name).trim(), draftOrder);
+        insertEmptyPicks(Number(result.lastInsertRowid));
+      }
+    });
+
+    res.status(201).json(getEditionDetail(db, year, req.user));
   });
 
   app.get('/api/editions/:year', (req, res) => {
     const year = parseInteger(req.params.year, 'year');
-    const edition = getEditionDetail(db, year);
+    const edition = getEditionDetail(db, year, req.user);
     if (!edition) {
       throw httpError(404, `Edition ${year} not found`);
     }
@@ -843,7 +910,7 @@ export function createApp({
        WHERE year = ?`
     ).run(status, JSON.stringify(rules), year);
 
-    res.json(getEditionDetail(db, year));
+    res.json(getEditionDetail(db, year, req.user));
   });
 
   app.delete('/api/editions/:year', requireAdmin, (req, res) => {
@@ -877,8 +944,8 @@ export function createApp({
     validateMaxLength(name, MAX_NAME_LENGTH, 'Participant name');
 
     if (!isAdmin) {
-      if (editionRow.status !== 'active') {
-        throw httpError(403, 'Solo se pueden modificar picks en ediciones activas');
+      if (editionRow.status !== 'active' && editionRow.status !== 'draft') {
+        throw httpError(403, 'Solo se pueden modificar picks en ediciones activas o en borrador');
       }
       assertParticipantMatchesUser(req.user, name);
     }
@@ -972,8 +1039,8 @@ export function createApp({
     });
 
     res.status(201).json({
-      participant: getParticipantById(db, participantId),
-      edition: getEditionDetail(db, year),
+      participant: getParticipantById(db, participantId, req.user),
+      edition: getEditionDetail(db, year, req.user),
     });
   });
 
@@ -997,8 +1064,8 @@ export function createApp({
     const year = Number(existing.edition_year);
 
     if (!isAdmin) {
-      if (existing.edition_status !== 'active') {
-        throw httpError(403, 'Solo se pueden modificar picks en ediciones activas');
+      if (existing.edition_status !== 'active' && existing.edition_status !== 'draft') {
+        throw httpError(403, 'Solo se pueden modificar picks en ediciones activas o en borrador');
       }
       assertParticipantMatchesUser(req.user, existing.name);
       if (
@@ -1141,8 +1208,84 @@ export function createApp({
     });
 
     res.json({
-      participant: getParticipantById(db, participantId),
-      edition: getEditionDetail(db, year),
+      participant: getParticipantById(db, participantId, req.user),
+      edition: getEditionDetail(db, year, req.user),
+    });
+  });
+
+  app.put('/api/participants/:id/candidates', requireAuth, (req, res) => {
+    const participantId = parseInteger(req.params.id, 'participant id');
+    const existing = db
+      .prepare(
+        `SELECT p.id, p.edition_year, p.name, e.status AS edition_status, e.rules_json
+         FROM participants p
+         JOIN editions e ON e.year = p.edition_year
+         WHERE p.id = ?`
+      )
+      .get(participantId);
+    if (!existing) {
+      throw httpError(404, `Participant ${participantId} not found`);
+    }
+
+    const isAdmin = req.user.role === 'admin';
+    const editionStatus = String(existing.edition_status);
+    const year = Number(existing.edition_year);
+
+    if (isAdmin) {
+      if (editionStatus === 'finished') {
+        throw httpError(403, 'No se pueden modificar candidatos en una edición finalizada');
+      }
+    } else {
+      if (editionStatus !== 'draft') {
+        throw httpError(
+          403,
+          'Solo puedes editar tu lista de candidatos mientras la edición está en modo borrador'
+        );
+      }
+      assertParticipantMatchesUser(req.user, existing.name);
+    }
+
+    const { candidates } = req.body ?? {};
+    if (!Array.isArray(candidates)) {
+      throw httpError(400, 'candidates debe ser un array de nombres');
+    }
+
+    let rules = DEFAULT_RULES;
+    try {
+      rules = JSON.parse(existing.rules_json);
+    } catch {
+      rules = DEFAULT_RULES;
+    }
+    const maxCandidates = Math.max(15, Number(rules?.candidatePoolSize) || 15);
+
+    const seenKeys = new Set();
+    const deduped = [];
+    for (const rawItem of candidates) {
+      const cleaned = String(rawItem ?? '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) continue;
+      validateMaxLength(cleaned, MAX_NAME_LENGTH, 'candidate');
+      const key = normalizeIdentity(cleaned);
+      if (!key || seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      deduped.push(cleaned);
+    }
+
+    if (deduped.length > maxCandidates) {
+      throw httpError(
+        400,
+        `La lista de candidatos no puede superar los ${maxCandidates} nombres`
+      );
+    }
+
+    db.prepare(
+      `UPDATE participants
+       SET candidate_pool_json = ?, updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(JSON.stringify(deduped), participantId);
+
+    res.json({
+      participant: getParticipantById(db, participantId, req.user),
+      edition: getEditionDetail(db, year, req.user),
     });
   });
 
@@ -1160,7 +1303,7 @@ export function createApp({
 
     res.json({
       deletedId: participantId,
-      edition: getEditionDetail(db, year),
+      edition: getEditionDetail(db, year, req.user),
     });
   });
 
@@ -1222,8 +1365,8 @@ export function createApp({
     );
 
     const pick = getPickById(db, pickId);
-    const participant = getParticipantById(db, pick.participantId);
-    const edition = getEditionDetail(db, participant.editionYear);
+    const participant = getParticipantById(db, pick.participantId, req.user);
+    const edition = getEditionDetail(db, participant.editionYear, req.user);
 
     res.json({ pick, participant, edition });
   });
@@ -1273,7 +1416,114 @@ export function createApp({
       });
     });
 
-    res.json({ edition: getEditionDetail(db, year) });
+    res.json({ edition: getEditionDetail(db, year, req.user) });
+  });
+
+  app.post('/api/editions/:year/run-draft', requireAdmin, (req, res) => {
+    const year = parseInteger(req.params.year, 'year');
+    const edition = getEditionDetail(db, year, req.user);
+    if (!edition) {
+      throw httpError(404, `Edition ${year} not found`);
+    }
+
+    if (edition.status === 'finished') {
+      throw httpError(400, 'No se puede ejecutar el sorteo en una edición finalizada');
+    }
+
+    const body = req.body ?? {};
+    const force = body.force !== undefined ? requireBoolean(body.force, 'force') : false;
+
+    if (edition.participants.length < 2) {
+      throw httpError(400, 'Se necesitan al menos 2 participantes para ejecutar el sorteo');
+    }
+
+    if (hasScoredPicksInEdition(year)) {
+      throw httpError(
+        400,
+        'No se puede ejecutar el sorteo porque ya hay fallecimientos puntuados'
+      );
+    }
+
+    if (!edition.draftReadiness.allReady && force !== true) {
+      return res.status(400).json({
+        error: 'Aún faltan participantes por completar sus 15 candidatos',
+        missingParticipants: edition.draftReadiness.missingParticipants,
+      });
+    }
+
+    const { order, assignedPicks, draftLog } = executeSnakeDraft({
+      participants: edition.participants,
+      picksCount: 8,
+      customOrderIds: body.customOrderIds ?? null,
+      forcedByAdmin: force === true && !edition.draftReadiness.allReady,
+      executedBy: req.user.username,
+    });
+
+    withTransaction(db, () => {
+      const updateParticipant = db.prepare(
+        `UPDATE participants
+         SET draft_order = ?, captain_slot = 1, updated_at = datetime('now')
+         WHERE id = ? AND edition_year = ?`
+      );
+      const upsertPick = db.prepare(
+        `INSERT INTO picks (
+          participant_id, slot, name, points, is_deceased, is_national,
+          age_bracket, death_date, source_url, notes, updated_at
+        ) VALUES (?, ?, ?, 0, 0, 0, NULL, '', '', '', datetime('now'))
+        ON CONFLICT(participant_id, slot) DO UPDATE SET
+          name = excluded.name,
+          points = 0,
+          is_deceased = 0,
+          is_national = 0,
+          age_bracket = NULL,
+          death_date = '',
+          source_url = '',
+          notes = '',
+          updated_at = datetime('now')`
+      );
+
+      for (const entry of order) {
+        updateParticipant.run(entry.draftOrder, entry.participantId, year);
+        const picks = assignedPicks.get(entry.participantId) ?? [];
+        for (let slot = 1; slot <= 8; slot += 1) {
+          upsertPick.run(entry.participantId, slot, picks[slot - 1] ?? '');
+        }
+      }
+
+      db.prepare(
+        `UPDATE editions
+         SET status = 'active', draft_log_json = ?, updated_at = datetime('now')
+         WHERE year = ?`
+      ).run(JSON.stringify(draftLog), year);
+    });
+
+    res.json({
+      edition: getEditionDetail(db, year, req.user),
+      draftLog,
+    });
+  });
+
+  app.post('/api/editions/:year/reopen-draft', requireAdmin, (req, res) => {
+    const year = parseInteger(req.params.year, 'year');
+    const existing = db.prepare('SELECT year, status FROM editions WHERE year = ?').get(year);
+    if (!existing) {
+      throw httpError(404, `Edition ${year} not found`);
+    }
+
+    if (hasScoredPicksInEdition(year)) {
+      throw httpError(
+        400,
+        'No se puede reabrir el sorteo porque ya hay fallecimientos puntuados'
+      );
+    }
+
+    db.prepare(
+      `UPDATE editions
+       SET status = 'draft', updated_at = datetime('now')
+       WHERE year = ?`
+    ).run(year);
+
+    res.json({ edition: getEditionDetail(db, year, req.user) });
   });
 
   app.get('/api/history', (_req, res) => {
@@ -1282,7 +1532,7 @@ export function createApp({
 
   app.get('/api/editions/:year/export.csv', (req, res) => {
     const year = parseInteger(req.params.year, 'year');
-    const edition = getEditionDetail(db, year);
+    const edition = getEditionDetail(db, year, req.user);
     if (!edition) {
       throw httpError(404, `Edition ${year} not found`);
     }
@@ -1293,10 +1543,10 @@ export function createApp({
     res.send(csv);
   });
 
-  app.get('/api/backup', requireAdmin, (_req, res) => {
+  app.get('/api/backup', requireAdmin, (req, res) => {
     res.json({
       exportedAt: new Date().toISOString(),
-      editions: getAllEditionDetails(db),
+      editions: getAllEditionDetails(db, req.user),
     });
   });
 

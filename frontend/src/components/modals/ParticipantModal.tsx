@@ -222,7 +222,7 @@ export function ParticipantModal({
                 if (!isNameLocked) setName(e.target.value);
               }}
               placeholder="Ej. Burón, Alba, Fabio..."
-              className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-75"
+              className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none disabled:cursor-not-allowed disabled:opacity-75 sm:text-sm"
             />
           </div>
 
@@ -304,7 +304,7 @@ export function ParticipantModal({
                       }
                     }}
                     placeholder={`Nombre del ${pick.slot}.º pick...`}
-                    className="min-w-0 flex-1 bg-transparent py-1 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-w-0 flex-1 bg-transparent py-1 text-base text-zinc-100 placeholder:text-zinc-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                   />
 
                   {pick.isScoredLocked && (
@@ -415,7 +415,7 @@ export function ParticipantModal({
                 value={poolText}
                 onChange={(e) => setPoolText(e.target.value)}
                 placeholder={'1. Nombre...\n2. Nombre...\n3. Nombre...'}
-                className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] p-2.5 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] p-2.5 text-base text-zinc-200 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
 
               {parsedPool.length > 0 && (

@@ -10,7 +10,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0">
+    <div className="pointer-events-none fixed bottom-20 right-0 left-0 z-50 flex w-full flex-col gap-2 px-3.5 sm:left-auto sm:right-4 sm:max-w-sm sm:px-0 md:bottom-4">
       {toasts.map((toast) => {
         const toneClasses =
           toast.tone === 'success'

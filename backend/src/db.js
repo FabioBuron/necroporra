@@ -84,12 +84,62 @@ function runInTransaction(db, fn) {
   }
 }
 
+function normalizeEditionStatus(status) {
+  if (status === 'draft' || status === 'finished' || status === 'active') {
+    return status;
+  }
+  return 'active';
+}
+
+function migrateEditionsTable(db) {
+  const tableRow = db
+    .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'editions'`)
+    .get();
+  if (!tableRow) return;
+
+  const columns = db.prepare('PRAGMA table_info(editions)').all();
+  const hasDraftLogCol = columns.some((col) => col.name === 'draft_log_json');
+  const createSql = String(tableRow.sql ?? '');
+  const supportsDraftStatus = createSql.includes("'draft'");
+
+  if (!supportsDraftStatus) {
+    db.exec('PRAGMA foreign_keys = OFF;');
+    try {
+      runInTransaction(db, () => {
+        db.exec(`
+          CREATE TABLE editions_new (
+            year INTEGER PRIMARY KEY,
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('draft', 'active', 'finished')),
+            rules_json TEXT NOT NULL,
+            draft_log_json TEXT DEFAULT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+          );
+          INSERT INTO editions_new (year, status, rules_json, draft_log_json, created_at, updated_at)
+          SELECT year, status, rules_json, ${hasDraftLogCol ? 'draft_log_json' : 'NULL'}, created_at, updated_at
+          FROM editions;
+          DROP TABLE editions;
+          ALTER TABLE editions_new RENAME TO editions;
+        `);
+      });
+    } finally {
+      db.exec('PRAGMA foreign_keys = ON;');
+    }
+    return;
+  }
+
+  if (!hasDraftLogCol) {
+    db.exec('ALTER TABLE editions ADD COLUMN draft_log_json TEXT DEFAULT NULL;');
+  }
+}
+
 export function ensureSchema(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS editions (
       year INTEGER PRIMARY KEY,
-      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'finished')),
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('draft', 'active', 'finished')),
       rules_json TEXT NOT NULL,
+      draft_log_json TEXT DEFAULT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -157,6 +207,8 @@ export function ensureSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
   `);
+
+  migrateEditionsTable(db);
 }
 
 function seedAuthDefaults(db) {
@@ -284,7 +336,7 @@ function insertSeedData(db, seedData) {
   );
 
   for (const edition of seedData.editions ?? []) {
-    const status = edition.status === 'finished' ? 'finished' : 'active';
+    const status = normalizeEditionStatus(edition.status);
     const rules = edition.rules ?? DEFAULT_RULES;
     insertEdition.run(edition.year, status, JSON.stringify(rules));
 
@@ -413,7 +465,49 @@ export function mapPickRow(row) {
   };
 }
 
-export function buildParticipant(row, pickRows) {
+export function canViewCandidatePool(editionStatus, participantName, viewerUser = null) {
+  if (editionStatus !== 'draft') return true;
+  if (!viewerUser) return false;
+  if (viewerUser.role === 'admin') return true;
+  const viewerIdentity = normalizeIdentity(viewerUser.participantName);
+  return Boolean(viewerIdentity && viewerIdentity === normalizeIdentity(participantName));
+}
+
+export function computeDraftReadiness(participants, rules) {
+  const requiredCandidates = Math.max(1, Number(rules?.candidatePoolSize) || 15);
+  const participantEntries = participants.map((p) => {
+    const count = Number(p.candidatePoolCount ?? (Array.isArray(p.candidatePool) ? p.candidatePool.length : 0));
+    const missing = Math.max(0, requiredCandidates - count);
+    const isReady = count >= requiredCandidates;
+    return {
+      participantId: p.id,
+      name: p.name,
+      count,
+      required: requiredCandidates,
+      missing,
+      isReady,
+    };
+  });
+
+  const missingParticipants = participantEntries.filter((entry) => !entry.isReady);
+  const readyCount = participantEntries.length - missingParticipants.length;
+  const missingCount = missingParticipants.length;
+  const allReady = participantEntries.length >= 2 && missingCount === 0;
+
+  return {
+    requiredCandidates,
+    totalParticipants: participantEntries.length,
+    readyCount,
+    missingCount,
+    allReady,
+    canRunDraft: allReady,
+    missingParticipants,
+    participants: participantEntries,
+  };
+}
+
+export function buildParticipant(row, pickRows, options = {}) {
+  const { editionStatus = 'active', viewerUser = null } = options;
   const picks = [...pickRows]
     .sort((a, b) => Number(a.slot) - Number(b.slot))
     .map(mapPickRow);
@@ -428,8 +522,12 @@ export function buildParticipant(row, pickRows) {
   const nationalCount = picks.filter((p) => p.isNational).length;
 
   const parsedPool = safeParseJson(row.candidate_pool_json, []);
-  const candidatePool = Array.isArray(parsedPool)
+  const fullCandidatePool = Array.isArray(parsedPool)
     ? parsedPool.map((item) => String(item))
+    : [];
+  const candidatePoolCount = fullCandidatePool.length;
+  const candidatePool = canViewCandidatePool(editionStatus, row.name, viewerUser)
+    ? fullCandidatePool
     : [];
 
   return {
@@ -445,6 +543,7 @@ export function buildParticipant(row, pickRows) {
     hitsCount,
     nationalCount,
     candidatePool,
+    candidatePoolCount,
   };
 }
 
@@ -467,11 +566,14 @@ export function buildStandings(participants) {
     }));
 }
 
-export function getParticipantById(db, participantId) {
+export function getParticipantById(db, participantId, viewerUser = null) {
   const row = db
     .prepare(
-      `SELECT id, edition_year, name, draft_order, captain_slot, candidate_pool_json
-       FROM participants WHERE id = ?`
+      `SELECT p.id, p.edition_year, p.name, p.draft_order, p.captain_slot,
+              p.candidate_pool_json, e.status AS edition_status
+       FROM participants p
+       JOIN editions e ON e.year = p.edition_year
+       WHERE p.id = ?`
     )
     .get(participantId);
   if (!row) return null;
@@ -484,7 +586,10 @@ export function getParticipantById(db, participantId) {
     )
     .all(row.id);
 
-  return buildParticipant(row, pickRows);
+  return buildParticipant(row, pickRows, {
+    editionStatus: normalizeEditionStatus(row.edition_status),
+    viewerUser,
+  });
 }
 
 export function getPickById(db, pickId) {
@@ -498,11 +603,17 @@ export function getPickById(db, pickId) {
   return row ? mapPickRow(row) : null;
 }
 
-export function getEditionDetail(db, year) {
+export function getEditionDetail(db, year, viewerUser = null) {
   const editionRow = db
-    .prepare(`SELECT year, status, rules_json FROM editions WHERE year = ?`)
+    .prepare(`SELECT year, status, rules_json, draft_log_json FROM editions WHERE year = ?`)
     .get(year);
   if (!editionRow) return null;
+
+  const status = normalizeEditionStatus(editionRow.status);
+  const rules = safeParseJson(editionRow.rules_json, DEFAULT_RULES);
+  const draftLog = editionRow.draft_log_json
+    ? safeParseJson(editionRow.draft_log_json, null)
+    : null;
 
   const participantRows = db
     .prepare(
@@ -532,9 +643,13 @@ export function getEditionDetail(db, year) {
   }
 
   const participants = participantRows.map((row) =>
-    buildParticipant(row, picksByParticipant.get(Number(row.id)) ?? [])
+    buildParticipant(row, picksByParticipant.get(Number(row.id)) ?? [], {
+      editionStatus: status,
+      viewerUser,
+    })
   );
   const standings = buildStandings(participants);
+  const draftReadiness = computeDraftReadiness(participants, rules);
 
   const totalPicksFilled = participants.reduce(
     (sum, p) => sum + p.picks.filter((pk) => pk.name.trim().length > 0).length,
@@ -549,8 +664,8 @@ export function getEditionDetail(db, year) {
 
   return {
     year: Number(editionRow.year),
-    status: editionRow.status === 'finished' ? 'finished' : 'active',
-    rules: safeParseJson(editionRow.rules_json, DEFAULT_RULES),
+    status,
+    rules,
     participants,
     standings,
     stats: {
@@ -561,14 +676,16 @@ export function getEditionDetail(db, year) {
       leaderName: hasLeader ? top.name : null,
       leaderPoints: hasLeader ? top.points : 0,
     },
+    draftReadiness,
+    draftLog,
   };
 }
 
-export function getAllEditionDetails(db) {
+export function getAllEditionDetails(db, viewerUser = null) {
   const rows = db
     .prepare(`SELECT year FROM editions ORDER BY year DESC`)
     .all();
-  return rows.map((row) => getEditionDetail(db, Number(row.year))).filter(Boolean);
+  return rows.map((row) => getEditionDetail(db, Number(row.year), viewerUser)).filter(Boolean);
 }
 
 export function getEditionSummaries(db) {
@@ -581,6 +698,8 @@ export function getEditionSummaries(db) {
     leader: ed.stats.leaderName
       ? { name: ed.stats.leaderName, points: ed.stats.leaderPoints }
       : null,
+    draftReadyCount: ed.draftReadiness.readyCount,
+    draftMissingCount: ed.draftReadiness.missingCount,
   }));
 }
 

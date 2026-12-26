@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { OfflineStore, type StorageLike } from '../offlineStore';
+import {
+  computeDraftReadiness,
+  OfflineStore,
+  type StorageLike,
+} from '../offlineStore';
 import { canonicalParticipantName, fisherYatesShuffle } from '../format';
 
 function createMemoryStorage(): StorageLike {
@@ -178,5 +182,96 @@ describe('OfflineStore & scoring rules', () => {
     const shuffled = fisherYatesShuffle(original);
     expect(original).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect([...shuffled].sort((a, b) => a - b)).toEqual(original);
+  });
+
+  it('computes DraftReadiness accurately including private counts and missing participants', () => {
+    const partial = computeDraftReadiness(
+      [
+        {
+          id: 1,
+          name: 'Fabio',
+          candidatePool: Array.from({ length: 15 }, (_, i) => `C${i + 1}`),
+          candidatePoolCount: 15,
+        },
+        {
+          id: 2,
+          name: 'Alba',
+          candidatePool: [], // private masked list from backend
+          candidatePoolCount: 12,
+        },
+        {
+          id: 3,
+          name: 'Cob',
+          candidatePool: [],
+          candidatePoolCount: 0,
+        },
+      ],
+      15,
+    );
+
+    expect(partial.totalParticipants).toBe(3);
+    expect(partial.readyCount).toBe(1);
+    expect(partial.missingCount).toBe(2);
+    expect(partial.allReady).toBe(false);
+    expect(partial.canRunDraft).toBe(true);
+    expect(partial.missingParticipants).toEqual([
+      {
+        participantId: 2,
+        name: 'Alba',
+        count: 12,
+        required: 15,
+        missing: 3,
+        isReady: false,
+      },
+      {
+        participantId: 3,
+        name: 'Cob',
+        count: 0,
+        required: 15,
+        missing: 15,
+        isReady: false,
+      },
+    ]);
+
+    const ready = computeDraftReadiness(
+      [
+        { id: 1, name: 'Fabio', candidatePool: [], candidatePoolCount: 15 },
+        { id: 2, name: 'Alba', candidatePool: [], candidatePoolCount: 15 },
+      ],
+      15,
+    );
+    expect(ready.allReady).toBe(true);
+    expect(ready.missingCount).toBe(0);
+    expect(ready.canRunDraft).toBe(true);
+
+    const solo = computeDraftReadiness(
+      [{ id: 1, name: 'Fabio', candidatePool: [], candidatePoolCount: 15 }],
+      15,
+    );
+    expect(solo.allReady).toBe(false);
+    expect(solo.canRunDraft).toBe(false);
+  });
+
+  it('creates draft editions importing participants with empty pools and readiness summary', () => {
+    const store = new OfflineStore(createMemoryStorage());
+    const draft2027 = store.createEdition({
+      year: 2027,
+      status: 'draft',
+      copyFromYear: 2026,
+      copyParticipantsFromYear: 2026,
+    });
+
+    expect(draft2027.status).toBe('draft');
+    expect(draft2027.participants).toHaveLength(11);
+    expect(draft2027.draftReadiness.totalParticipants).toBe(11);
+    expect(draft2027.draftReadiness.readyCount).toBe(0);
+    expect(draft2027.draftReadiness.missingCount).toBe(11);
+    expect(draft2027.draftReadiness.allReady).toBe(false);
+    expect(draft2027.draftLog).toBeNull();
+
+    const summary2027 = store.getEditions().find((e) => e.year === 2027)!;
+    expect(summary2027.status).toBe('draft');
+    expect(summary2027.draftReadyCount).toBe(0);
+    expect(summary2027.draftMissingCount).toBe(11);
   });
 });

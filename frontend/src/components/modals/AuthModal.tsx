@@ -315,7 +315,7 @@ export function AuthModal({
                 value={loginUsername}
                 onChange={(e) => setLoginUsername(e.target.value)}
                 placeholder="Ej. admin o fabio"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none disabled:opacity-50"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none disabled:opacity-50 sm:text-sm"
               />
             </div>
 
@@ -335,7 +335,7 @@ export function AuthModal({
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Tu contraseña"
-                  className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] py-2 pl-3 pr-10 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] py-2 pl-3 pr-10 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none disabled:opacity-50 sm:text-sm"
                 />
                 <button
                   type="button"
@@ -383,7 +383,7 @@ export function AuthModal({
                   value={regUsername}
                   onChange={(e) => setRegUsername(e.target.value)}
                   placeholder="ej. fabio"
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
                 <p className="mt-1 text-[10px] text-zinc-500">
                   3–32 caracteres (a-z, 0-9, ., _, -)
@@ -404,7 +404,7 @@ export function AuthModal({
                   value={regDisplayName}
                   onChange={(e) => setRegDisplayName(e.target.value)}
                   placeholder="Ej. Fabio S."
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
               </div>
             </div>
@@ -424,7 +424,7 @@ export function AuthModal({
                 value={regParticipantName}
                 onChange={(e) => setRegParticipantName(e.target.value)}
                 placeholder="Elige tu nombre existente o escribe uno nuevo..."
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
               <datalist id="necroporra-known-participants">
                 {sortedParticipants.map((pName) => (
@@ -471,7 +471,7 @@ export function AuthModal({
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder="Mínimo 8 caracteres"
-                  className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] py-2 pl-3 pr-10 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] py-2 pl-3 pr-10 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
                 <button
                   type="button"
@@ -525,7 +525,7 @@ export function AuthModal({
                 value={regConfirmPassword}
                 onChange={(e) => setRegConfirmPassword(e.target.value)}
                 placeholder="Repite tu contraseña"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -544,7 +544,7 @@ export function AuthModal({
                 value={regInviteCode}
                 onChange={(e) => setRegInviteCode(e.target.value)}
                 placeholder="Pídeselo al administrador del grupo"
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 font-mono text-sm text-zinc-100 placeholder:font-sans placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 font-mono text-base text-zinc-100 placeholder:font-sans placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
             </div>
 

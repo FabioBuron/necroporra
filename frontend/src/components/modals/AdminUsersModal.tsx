@@ -552,7 +552,7 @@ export function AdminUsersModal({
                               setResetPasswordValue(e.target.value)
                             }
                             placeholder="Nueva contraseña (mín. 8 caracteres)"
-                            className="min-w-[200px] flex-1 rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                            className="min-w-[200px] flex-1 rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-1.5 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                           />
                           <button
                             type="button"
@@ -626,7 +626,7 @@ export function AdminUsersModal({
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   placeholder="ej. alba"
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -640,7 +640,7 @@ export function AdminUsersModal({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
               </div>
             </div>
@@ -655,7 +655,7 @@ export function AdminUsersModal({
                   value={newDisplayName}
                   onChange={(e) => setNewDisplayName(e.target.value)}
                   placeholder="Ej. Alba"
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 />
               </div>
 
@@ -666,7 +666,7 @@ export function AdminUsersModal({
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as UserRole)}
-                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                 >
                   <option value="participant">Participante (solo su equipo)</option>
                   <option value="admin">Administrador (acceso total)</option>
@@ -687,7 +687,7 @@ export function AdminUsersModal({
                 value={newParticipantName}
                 onChange={(e) => setNewParticipantName(e.target.value)}
                 placeholder="Ej. Alba, Burón, Fabio..."
-                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-white/10 bg-[#0a0a0d] px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
               />
               <datalist id="admin-known-participants">
                 {sortedParticipants.map((pName) => (
@@ -745,7 +745,7 @@ export function AdminUsersModal({
                     value={inviteCodeDraft}
                     onChange={(e) => setInviteCodeDraft(e.target.value)}
                     placeholder="Mínimo 4 caracteres"
-                    className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] py-2 pl-3 pr-10 font-mono text-sm text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none"
+                    className="w-full rounded-lg border border-white/10 bg-[#0a0a0d] py-2 pl-3 pr-10 font-mono text-base text-zinc-100 focus:border-[#e5b869]/50 focus:outline-none sm:text-sm"
                   />
                   <button
                     type="button"

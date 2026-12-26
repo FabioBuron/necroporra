@@ -2,9 +2,12 @@ import rawSeed from '../data/seed.json';
 import type {
   AllTimeEntry,
   CreateEditionInput,
+  DraftParticipantReadiness,
+  DraftReadiness,
   EditionDetail,
   EditionRules,
   EditionStats,
+  EditionStatus,
   EditionSummary,
   HistoryChampion,
   HistoryResponse,
@@ -48,7 +51,7 @@ interface SeedParticipant {
 
 interface SeedEdition {
   year: number;
-  status: 'active' | 'finished';
+  status: EditionStatus;
   rules: EditionRules;
   participants: SeedParticipant[];
 }
@@ -60,7 +63,7 @@ interface SeedFile {
 
 interface StoredEdition {
   year: number;
-  status: 'active' | 'finished';
+  status: EditionStatus;
   rules: EditionRules;
   participants: Participant[];
 }
@@ -129,6 +132,10 @@ export function recomputeParticipant(
     (p) => p.isNational && p.name.trim().length > 0,
   ).length;
 
+  const candidatePool = Array.isArray(participant.candidatePool)
+    ? participant.candidatePool
+    : [];
+
   return {
     ...participant,
     captainSlot: validCaptainSlot,
@@ -138,9 +145,51 @@ export function recomputeParticipant(
     totalPoints,
     hitsCount,
     nationalCount,
-    candidatePool: Array.isArray(participant.candidatePool)
-      ? participant.candidatePool
-      : [],
+    candidatePool,
+    candidatePoolCount: candidatePool.length,
+  };
+}
+
+export function computeDraftReadiness(
+  participants: readonly {
+    id: number;
+    name: string;
+    candidatePool: string[];
+    candidatePoolCount: number;
+  }[],
+  requiredCandidates = 15,
+): DraftReadiness {
+  const required = Math.max(1, Number(requiredCandidates) || 15);
+  const entries: DraftParticipantReadiness[] = participants.map((p) => {
+    const count = Math.max(
+      Number(p.candidatePoolCount) || 0,
+      Array.isArray(p.candidatePool) ? p.candidatePool.length : 0,
+    );
+    const missing = Math.max(0, required - count);
+    return {
+      participantId: p.id,
+      name: p.name,
+      count,
+      required,
+      missing,
+      isReady: count >= required,
+    };
+  });
+
+  const missingParticipants = entries.filter((e) => !e.isReady);
+  const readyCount = entries.length - missingParticipants.length;
+  const missingCount = missingParticipants.length;
+  const totalParticipants = entries.length;
+
+  return {
+    requiredCandidates: required,
+    totalParticipants,
+    readyCount,
+    missingCount,
+    allReady: totalParticipants >= 2 && missingCount === 0,
+    canRunDraft: totalParticipants >= 2,
+    missingParticipants,
+    participants: entries,
   };
 }
 
@@ -228,6 +277,7 @@ function hydrateSeed(): PersistedState {
           });
         }
 
+        const pool = sp.candidatePool ? [...sp.candidatePool] : [];
         const participant: Participant = {
           id: participantId,
           editionYear: ed.year,
@@ -240,7 +290,8 @@ function hydrateSeed(): PersistedState {
           totalPoints: sp.totalPoints || 0,
           hitsCount: 0,
           nationalCount: 0,
-          candidatePool: sp.candidatePool ? [...sp.candidatePool] : [],
+          candidatePool: pool,
+          candidatePoolCount: pool.length,
         };
 
         return recomputeParticipant(participant, picksCount);
@@ -309,6 +360,10 @@ export class OfflineStore {
       .sort((a, b) => a.draftOrder - b.draftOrder);
     const standings = computeStandings(participants);
     const stats = computeEditionStats(participants, standings);
+    const draftReadiness = computeDraftReadiness(
+      participants,
+      edition.rules.candidatePoolSize || 15,
+    );
 
     return {
       year: edition.year,
@@ -317,6 +372,8 @@ export class OfflineStore {
       participants,
       standings,
       stats,
+      draftReadiness,
+      draftLog: null,
     };
   }
 
@@ -334,6 +391,8 @@ export class OfflineStore {
           leader: detail.stats.leaderName
             ? { name: detail.stats.leaderName, points: detail.stats.leaderPoints }
             : null,
+          draftReadyCount: detail.draftReadiness.readyCount,
+          draftMissingCount: detail.draftReadiness.missingCount,
         };
       });
   }
@@ -360,11 +419,61 @@ export class OfflineStore {
       this.state.editions[0];
 
     const rules: EditionRules = JSON.parse(JSON.stringify(sourceEdition.rules));
+    const picksCount = rules.picksCount || 8;
+    const importedParticipants: Participant[] = [];
+
+    if (typeof input.copyParticipantsFromYear === 'number') {
+      const sourceForParticipants = this.state.editions.find(
+        (e) => e.year === input.copyParticipantsFromYear,
+      );
+      if (sourceForParticipants) {
+        sourceForParticipants.participants.forEach((sp, idx) => {
+          const participantId = this.state.nextParticipantId++;
+          const picks: Pick[] = [];
+          for (let slot = 1; slot <= picksCount; slot += 1) {
+            picks.push({
+              id: this.state.nextPickId++,
+              participantId,
+              slot,
+              name: '',
+              points: 0,
+              isDeceased: false,
+              isNational: false,
+              ageBracket: null,
+              deathDate: '',
+              sourceUrl: '',
+              notes: '',
+            });
+          }
+          importedParticipants.push(
+            recomputeParticipant(
+              {
+                id: participantId,
+                editionYear: year,
+                name: sp.name,
+                draftOrder: idx + 1,
+                captainSlot: 1,
+                captainName: '',
+                captainPoints: 0,
+                picks,
+                totalPoints: 0,
+                hitsCount: 0,
+                nationalCount: 0,
+                candidatePool: [],
+                candidatePoolCount: 0,
+              },
+              picksCount,
+            ),
+          );
+        });
+      }
+    }
+
     const newEdition: StoredEdition = {
       year,
       status: input.status ?? 'active',
       rules,
-      participants: [],
+      participants: importedParticipants,
     };
 
     this.state.editions = [newEdition, ...this.state.editions].sort(
@@ -374,7 +483,7 @@ export class OfflineStore {
     return this.toEditionDetail(newEdition);
   }
 
-  updateEditionStatus(year: number, status: 'active' | 'finished'): EditionDetail {
+  updateEditionStatus(year: number, status: EditionStatus): EditionDetail {
     const edition = this.state.editions.find((e) => e.year === year);
     if (!edition) throw new Error(`No se encontró la edición ${year}`);
     edition.status = status;
@@ -417,6 +526,10 @@ export class OfflineStore {
         ? input.captainSlot
         : 1;
 
+    const cleanedPool = (input.candidatePool ?? [])
+      .map((c) => c.trim())
+      .filter(Boolean);
+
     const participant = recomputeParticipant(
       {
         id: participantId,
@@ -430,9 +543,8 @@ export class OfflineStore {
         totalPoints: 0,
         hitsCount: 0,
         nationalCount: 0,
-        candidatePool: (input.candidatePool ?? [])
-          .map((c) => c.trim())
-          .filter(Boolean),
+        candidatePool: cleanedPool,
+        candidatePoolCount: cleanedPool.length,
       },
       picksCount,
     );

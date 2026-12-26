@@ -27,6 +27,54 @@ export interface Pick {
   notes: string;
 }
 
+export type EditionStatus = 'draft' | 'active' | 'finished';
+
+export interface DraftParticipantReadiness {
+  participantId: number;
+  name: string;
+  count: number;
+  required: number;
+  missing: number;
+  isReady: boolean;
+}
+
+export interface DraftReadiness {
+  requiredCandidates: number;
+  totalParticipants: number;
+  readyCount: number;
+  missingCount: number;
+  allReady: boolean;
+  canRunDraft: boolean;
+  missingParticipants: DraftParticipantReadiness[];
+  participants: DraftParticipantReadiness[];
+}
+
+export interface DraftSkippedCandidate {
+  name: string;
+  takenBy: string;
+}
+
+export interface DraftTurnEntry {
+  round: number;
+  pickNumber: number;
+  participantId: number;
+  participantName: string;
+  selectedName: string | null;
+  priorityRank: number | null;
+  skipped: DraftSkippedCandidate[];
+  exhausted: boolean;
+}
+
+export interface DraftLog {
+  executedAt: string;
+  forcedByAdmin: boolean;
+  executedBy: string;
+  order: { draftOrder: number; participantId: number; name: string }[];
+  turns: DraftTurnEntry[];
+  totalCollisionsSkipped: number;
+  unfilledSlots: number;
+}
+
 export interface Participant {
   id: number;
   editionYear: number;
@@ -40,6 +88,7 @@ export interface Participant {
   hitsCount: number;
   nationalCount: number;
   candidatePool: string[];
+  candidatePoolCount: number;
 }
 
 export interface StandingEntry {
@@ -63,25 +112,29 @@ export interface EditionStats {
 
 export interface EditionDetail {
   year: number;
-  status: 'active' | 'finished';
+  status: EditionStatus;
   rules: EditionRules;
   participants: Participant[];
   standings: StandingEntry[];
   stats: EditionStats;
+  draftReadiness: DraftReadiness;
+  draftLog: DraftLog | null;
 }
 
 export interface EditionSummary {
   year: number;
-  status: 'active' | 'finished';
+  status: EditionStatus;
   participantsCount: number;
   totalDeceased: number;
   totalPoints: number;
   leader: { name: string; points: number } | null;
+  draftReadyCount: number;
+  draftMissingCount: number;
 }
 
 export interface HistoryChampion {
   year: number;
-  status: 'active' | 'finished';
+  status: EditionStatus;
   championName: string | null;
   points: number;
   runnerUpName: string | null;
@@ -242,11 +295,18 @@ export interface PickUpdateInput {
 export interface CreateEditionInput {
   year: number;
   copyFromYear?: number;
-  status?: 'active' | 'finished';
+  copyParticipantsFromYear?: number;
+  status?: EditionStatus;
+}
+
+export interface RunSnakeDraftInput {
+  force?: boolean;
+  customOrderIds?: number[];
 }
 
 export type ViewMode = 'table' | 'cards';
 export type FilterMode = 'all' | 'scored';
+export type MobileTab = 'picks' | 'standings' | 'rules' | 'history';
 export type ActiveSection = { kind: 'edition'; year: number } | { kind: 'history' };
 
 export interface ToastMessage {

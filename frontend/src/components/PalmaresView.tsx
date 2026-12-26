@@ -51,6 +51,7 @@ export function PalmaresView({ history, onSelectEdition }: PalmaresViewProps) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {champions.map((champ) => {
             const isFinished = champ.status === 'finished';
+            const isDraft = champ.status === 'draft';
             return (
               <button
                 key={champ.year}
@@ -59,7 +60,9 @@ export function PalmaresView({ history, onSelectEdition }: PalmaresViewProps) {
                 className={`group relative overflow-hidden rounded-2xl border p-5 text-left transition ${
                   isFinished
                     ? 'border-[#e5b869]/30 bg-gradient-to-br from-[#e5b869]/[0.11] via-[#13141b] to-[#111218] hover:border-[#e5b869]/55 shadow-gold'
-                    : 'border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.08] via-[#13141b] to-[#111218] hover:border-emerald-400/50'
+                    : isDraft
+                      ? 'border-amber-400/25 bg-gradient-to-br from-amber-500/[0.08] via-[#13141b] to-[#111218] hover:border-amber-400/50'
+                      : 'border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.08] via-[#13141b] to-[#111218] hover:border-emerald-400/50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -70,10 +73,16 @@ export function PalmaresView({ history, onSelectEdition }: PalmaresViewProps) {
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                       isFinished
                         ? 'border-[#e5b869]/30 bg-[#e5b869]/10 text-[#f3d497]'
-                        : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
+                        : isDraft
+                          ? 'border-amber-400/30 bg-amber-500/10 text-amber-200'
+                          : 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300'
                     }`}
                   >
-                    {isFinished ? 'Campeón oficial' : 'Líder en curso'}
+                    {isFinished
+                      ? 'Campeón oficial'
+                      : isDraft
+                        ? 'En draft'
+                        : 'Líder en curso'}
                   </span>
                 </div>
 
