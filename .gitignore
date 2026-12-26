@@ -1,0 +1,14 @@
+node_modules/
+dist/
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+.env
+.env.local
+.DS_Store
+*.log
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+

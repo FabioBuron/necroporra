@@ -1,0 +1,17 @@
+{
+  "name": "necroporra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Necroporra — Competición anual entre amigos con backend local SQLite y frontend en GitHub Pages",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix backend run start",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "test": "npm run test:backend && npm run test:frontend"
+  }
+}

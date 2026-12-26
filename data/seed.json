@@ -1,0 +1,3719 @@
+{
+  "sourceSheetUrl": "https://docs.google.com/spreadsheets/d/1oa-jSZxQEP0dQCR-f3EZpZGs_m8oUaLIJC_i1kpJV68/edit",
+  "editions": [
+    {
+      "year": 2026,
+      "status": "active",
+      "rules": {
+        "picksCount": 8,
+        "minNationalQuota": 3,
+        "candidatePoolSize": 15,
+        "scoringGeneral": [
+          "Los picks se componen de 8 personas.",
+          "Se deberá elegir un capitán, el cual contará el doble.",
+          "Si no se elige capitán en el tiempo indicado, se considerará el 1er pick como tal.",
+          "La muerte tendrá que ser confirmada por fuentes oficiales (prensa)."
+        ],
+        "scoringBrackets": [
+          {
+            "label": "0-30 años",
+            "points": 4
+          },
+          {
+            "label": "31-50 años",
+            "points": 3
+          },
+          {
+            "label": "51-70 años",
+            "points": 2
+          },
+          {
+            "label": "70-85 años",
+            "points": 1
+          },
+          {
+            "label": ">85 años",
+            "points": 0.5
+          }
+        ],
+        "electionRules": [
+          "Se realiza un sorteo imparcial para dictaminar el orden de la primera ronda.",
+          "Las rondas pares se harán de forma inversa a las impares (draft serpiente).",
+          "Cuando se elige el último pick de la liga, se deberá elegir el capitán sin necesidad de orden.",
+          "Cada participante deberá presentar una lista previa de 15 candidatos. De esta bolsa de nombres saldrán los 8 picks finales, siempre respetando el orden de prioridad establecido por el jugador y la disponibilidad de los nombres."
+        ],
+        "restrictions": [
+          "Deben ser personas de conocimiento popular y/o de la mayoría del grupo.",
+          "No se podrán elegir personas con enfermedades terminales.",
+          "No se podrán elegir personas que estén en el hospital con cuadro preocupante hasta que salgan de este.",
+          "Se deberán elegir mínimo 3 personas del país del participante (cupos) por participante.",
+          "No se podrán elegir personas cuya vida dependa de una máquina externa."
+        ]
+      },
+      "participants": [
+        {
+          "draftOrder": 1,
+          "name": "Burón",
+          "captainSlot": 5,
+          "captainName": "6ix9ine",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Sabina",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "La marrash",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Puff Diddy",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Modric Saolin",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "6ix9ine",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Post Malone",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Falete",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Villarejo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 2,
+          "name": "Fabio",
+          "captainSlot": 1,
+          "captainName": "Bruce Willis",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Bruce Willis",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Noam Chomsky",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "José Luis Gil",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Julio Iglesias",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Negreira",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Kiko Rivera",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Julian Assange",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Celine Dion",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 3,
+          "name": "Cob",
+          "captainSlot": 1,
+          "captainName": "Zelenski",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Zelenski",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Ábalos",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Dj Pastis",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Donald Trump",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Arturo Pérez Reverte",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Pequeño Nicolás",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Mr. Tartaria",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Llados Fitness",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 4,
+          "name": "Negro",
+          "captainSlot": 1,
+          "captainName": "Joe Biden",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Joe Biden",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Billy Porter",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Barry Manilow",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Alec Baldwin",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Charlotte Chilton",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Justin Timberlake",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Lupita Nyong’o",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "James Pickens Jr.",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 5,
+          "name": "Ochoa",
+          "captainSlot": 7,
+          "captainName": "Ethel Caterham",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Nicolás Maduro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Nacho Cano",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Dandy Barcelona",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Loreto",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "PedroRs",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Fernandito el Librero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Ethel Caterham",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Sansón Dauda",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 6,
+          "name": "Salgado",
+          "captainSlot": 1,
+          "captainName": "Simón Pérez",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Simón Pérez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Yoko Ono",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Clint Eastwood",
+              "points": 0.5,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": ">85 años",
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Dick Van Dyke",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Mel Brooks",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "David Attenborough",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Gene Hackman",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Joaquín Sabina",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.5,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 7,
+          "name": "Martinez",
+          "captainSlot": 1,
+          "captainName": "Jordi Pujol",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Jordi Pujol",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Raúl Castro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Curro Romero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Rouco Varela",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Eduardo Casanova",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Sir Alex Ferguson",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "José Bretón",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "George Soros",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 8,
+          "name": "Alba",
+          "captainSlot": 2,
+          "captainName": "Antonio Tejero",
+          "captainPoints": 0.5,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "M. Corina Machado",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Antonio Tejero",
+              "points": 0.5,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": ">85 años",
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Antonio Resines",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Justin Bieber",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Ariana Grande",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Gemelo zona",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Patica",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Jordi Sabaté",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 9,
+          "name": "Gloria",
+          "captainSlot": 6,
+          "captainName": "Mohamed Vl",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Juan Carlos I",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Tom Hanks",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Kutxi Romera",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Amaia Montero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Britney Spears",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Mohamed VI",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Sabiniano Gómez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Carlos III",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 10,
+          "name": "Luis",
+          "captainSlot": 8,
+          "captainName": "Claudia Sheinbaum",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Gemma Cuervo",
+              "points": 0.5,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": ">85 años",
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Raphael",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Ramón Tamames",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Miguel Herrero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "José (Solera)",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Michael Douglas",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Mario Vaquerizo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Claudia Sheinbaum",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.5,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 11,
+          "name": "Davicin",
+          "captainSlot": 5,
+          "captainName": "Erika kirk",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Mick Jagger",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Dick Van Dyke",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Santiago Abascal",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Joan Pradells",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Erica Kirk",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Nicki Minaj",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Lamine Yamal",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Nacho Vidal",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "status": "finished",
+      "rules": {
+        "picksCount": 8,
+        "minNationalQuota": 3,
+        "candidatePoolSize": 0,
+        "scoringGeneral": [
+          "Los picks se componen de 8 personas.",
+          "Se deberá elegir un capitán, el cual contará el doble.",
+          "Si no se elige capitán en el tiempo indicado, se considerará el 1er pick como tal.",
+          "La muerte tendrá que ser confirmada por fuentes oficiales (prensa)."
+        ],
+        "scoringBrackets": [
+          {
+            "label": "0-30 años",
+            "points": 4
+          },
+          {
+            "label": "31-50 años",
+            "points": 3
+          },
+          {
+            "label": "51-70 años",
+            "points": 2
+          },
+          {
+            "label": "70-85 años",
+            "points": 1
+          },
+          {
+            "label": ">85 años",
+            "points": 0.5
+          }
+        ],
+        "electionRules": [
+          "Se hará un sorteo imparcial en el que se indicará el orden de elección de las rondas impares.",
+          "Las rondas pares se harán de forma inversa a las impares (draft serpiente).",
+          "Cuando se elige el último pick de la liga, se deberá elegir el capitán sin necesidad de orden."
+        ],
+        "restrictions": [
+          "Deben ser personas de conocimiento popular y/o de la mayoría del grupo.",
+          "No se podrán elegir personas con enfermedades terminales.",
+          "No se podrán elegir personas que estén en el hospital con cuadro preocupante hasta que salgan de este.",
+          "Se deberán elegir mínimo 3 personas del país del participante (cupos) por participante.",
+          "No se podrán elegir personas cuya vida dependa de una máquina externa en un hospital."
+        ]
+      },
+      "participants": [
+        {
+          "draftOrder": 1,
+          "name": "Salgado",
+          "captainSlot": 1,
+          "captainName": "Juan Carlos I",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Juan Carlos I",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Mick Jagger",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Bruce Willis",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Casillas",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Kun Aguero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 2,
+          "name": "Negro",
+          "captainSlot": 1,
+          "captainName": "Biden",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Biden",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Raphael",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Jorge Fernandez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Dani Benitez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Adama Traore",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Miquel Montoro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Reina Leticia",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Pablo el de roro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 3,
+          "name": "Alba",
+          "captainSlot": 1,
+          "captainName": "Carlos III",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Carlos III",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Brianeitor",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Antonio Tejero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Ronaldinho",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Jorge Javier Vazquez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Carlos Sobera",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Antonio Resines",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Dolly Parton",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 4,
+          "name": "Davicin",
+          "captainSlot": 1,
+          "captainName": "Sabina",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Sabina",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Arcangel",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Joan Pradels",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "El Sevilla",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Jaime Peñafiel",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Madonna",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Celine Dior",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Elon Musk",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 5,
+          "name": "Felipe",
+          "captainSlot": 1,
+          "captainName": "Charly García",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Charly García",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Jack Nicholson",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Gary Lockwood",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Michael Caine",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Maxi  Trusso",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Pity Alvarez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Carlos Bilardo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Gabino Silva",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 6,
+          "name": "Luis",
+          "captainSlot": 1,
+          "captainName": "Gemma Cuervo",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Gemma Cuervo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Fernandito el Librero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Vargas Llosa",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "70-85 años",
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "el churumbel de malaga",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Vagabundo jardinillos",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Frank Cuesta",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Hustle Hard 304",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Yovnchimi",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 7,
+          "name": "Ochoa",
+          "captainSlot": 1,
+          "captainName": "Rodritaw",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Rodritaw",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Jimmy Carter",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Loreto",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Placido Domingo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Carmelo Carpanta",
+              "points": 2.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "51-70 años",
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "La Ina (vagabundo)",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Antonio Romero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Rafael Ruiz",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 2.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 8,
+          "name": "Fabio",
+          "captainSlot": 1,
+          "captainName": "Papa Francisco",
+          "captainPoints": 1.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Papa Francisco",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "70-85 años",
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Noam Chonsky",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Jose Luis Gil",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Ronnie Coleman",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Homer el Mero Mero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Almighty",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Carlos Sainz Sr",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Loco Gatti",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "70-85 años",
+              "notes": ""
+            }
+          ],
+          "totalPoints": 3.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 9,
+          "name": "Gloria",
+          "captainSlot": 1,
+          "captainName": "Robe",
+          "captainPoints": 2.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Robe",
+              "points": 2.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "51-70 años",
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Lucas de Andy y Lucas",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Tom Hanks",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Mohammed VI",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Alfonso Guerra",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Britney Spears",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Selena Gómez",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Kutxi Romero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 4.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 10,
+          "name": "Eva",
+          "captainSlot": 1,
+          "captainName": "Leticia Sabater",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Leticia Sabater",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Don Omar",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Nicolas Maduro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Julio Iglesias",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Anuel",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Aznar",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Mauricio Macri",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Lady Gaga",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 11,
+          "name": "Burón",
+          "captainSlot": 1,
+          "captainName": "Clint Eastwood",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Clint Eastwood",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Puff Diddy",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Michael Schumacher",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Nick Walker",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Dandy De Barcelona",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Manolo El del Bombo",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "70-85 años",
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Ben Grills",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Mila Mates",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 12,
+          "name": "Martínez",
+          "captainSlot": 1,
+          "captainName": "Jordi Pujol",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Jordi Pujol",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Ramón Tamames",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Raúl Castro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "María Galiana",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Curro Romero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Van Gaal",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Ricardo Arroyo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Rouco Varela",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 13,
+          "name": "Victor Cob",
+          "captainSlot": 1,
+          "captainName": "Donald Trump",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Donald Trump",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Pepe Mujica",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "70-85 años",
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Aitor Esteban",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Invert",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Butragueño",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Porta",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Buena fuente",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Heliodoro alcalde",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "status": "finished",
+      "rules": {
+        "picksCount": 8,
+        "minNationalQuota": 3,
+        "candidatePoolSize": 0,
+        "scoringGeneral": [
+          "Los picks se componen de 8 personas.",
+          "Se deberá elegir un capitán, el cual contará el doble.",
+          "Si no se elige capitán en el tiempo indicado, se considerará el 1er pick como tal.",
+          "La muerte tendrá que ser confirmada por fuentes oficiales (prensa)."
+        ],
+        "scoringBrackets": [
+          {
+            "label": "0-30 años",
+            "points": 4
+          },
+          {
+            "label": "31-50 años",
+            "points": 3
+          },
+          {
+            "label": "51-70 años",
+            "points": 2
+          },
+          {
+            "label": ">70 años",
+            "points": 1
+          }
+        ],
+        "electionRules": [
+          "Se hará un sorteo imparcial en el que se indicará el orden de elección de las rondas impares.",
+          "Las rondas pares se harán de forma inversa a las impares (draft serpiente).",
+          "Cuando se elige el último pick de la liga, se deberá elegir el capitán sin necesidad de orden."
+        ],
+        "restrictions": [
+          "Deben ser personas de conocimiento popular y/o de la mayoría del grupo.",
+          "No se podrán elegir personas con enfermedades terminales.",
+          "No se podrán elegir personas que estén en el hospital con cuadro preocupante hasta que salgan de este.",
+          "Se deberán elegir mínimo 3 personas del país del participante (cupos) por participante.",
+          "No se podrán elegir personas cuya vida dependa de una máquina externa en un hospital."
+        ]
+      },
+      "participants": [
+        {
+          "draftOrder": 1,
+          "name": "Burón",
+          "captainSlot": 5,
+          "captainName": "Yahya Sinwar",
+          "captainPoints": 2.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Papa Francisco",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Serrat",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Clint Eastwood",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Paul MacCartney",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Yahya Sinwar",
+              "points": 2.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": "51-70 años",
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Bob Dylan",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Post Malone",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Gabino Silva",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 4.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 2,
+          "name": "Fabio",
+          "captainSlot": 1,
+          "captainName": "Rey Juan Carlos",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Rey Juan Carlos",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Coto Matamoros",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Negreira",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Jordi Pujol",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Andrew Tate",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Jaime del Burgo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Vargas Llosa",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Pedro Piqueras",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 3,
+          "name": "Sara",
+          "captainSlot": 3,
+          "captainName": "Pareja de Miguel Bosé",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Kiko Matamoros",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Miguel Bosé",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Pareja de Miguel Bosé",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Leticia Sabater",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Ben Yart",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Amancio Ortega",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Julio Iglesias",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Hermano de Gudelj",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 4,
+          "name": "Negro",
+          "captainSlot": 2,
+          "captainName": "Jose Luis Gil",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Dandy de Barcelona",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Jose Luis Gil",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Gema Cuervo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Beckenbauer",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": ">70 años",
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Cecilio G",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Antonio Orozco",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Radamel Falcao",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Cesar el de los Morancos",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 5,
+          "name": "Ochoa",
+          "captainSlot": 4,
+          "captainName": "Kiko Rivera",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Felipe González",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Nayara Música",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "María Ángeles del Amo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Kiko Rivera",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Morgan Freeman",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Dennis Rodman",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Cao de Benos",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Jose María Aznar",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 6,
+          "name": "Salgado",
+          "captainSlot": 2,
+          "captainName": "Michael Schumacher",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Michael J Fox",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Michael Schumacher",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Jack Nicholson",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Samuel Sulek",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Michael Caine",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Nicocado Avocado",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Keith Richards",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Dionisio Martín Lobato (camela)",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 7,
+          "name": "Martínez",
+          "captainSlot": 2,
+          "captainName": "Raúl Castro",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Raphael",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Raúl Castro",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Joaquin Sabina",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Javier Ambrosi",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Curro Romero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Chelo García Cortés",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Manuel Ruiz Lopera",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": ">70 años",
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Juan Margallo",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 8,
+          "name": "Alba",
+          "captainSlot": 1,
+          "captainName": "Joe Biden",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Joe Biden",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Daniel Sancho",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Vicente del Bosque",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Isabel Pantoja",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Young Beef",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Zazza el Italiano",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Bertram (Hey Jessie)",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Greg Wittington",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 9,
+          "name": "Eva",
+          "captainSlot": 2,
+          "captainName": "Aramis Fuster",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Joan Pradels",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Aramis Fuster",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "6iz9ine",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Mila mates",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "elxokas",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Arguiñano",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Eduardo García",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Talavante",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 10,
+          "name": "Gloria",
+          "captainSlot": 6,
+          "captainName": "Amaia Montero",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "El churumbel de Málaga",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Lucas de Andy y Lucas",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Marta Ferrusola",
+              "points": 1.0,
+              "isDeceased": true,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": ">70 años",
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Resines",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Robe",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Amaia Montero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "King África",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Lil pump",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 1.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 11,
+          "name": "Luis",
+          "captainSlot": 1,
+          "captainName": "Fernandito el Librero",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "Fernandito el Librero",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Ramoncín",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Loreto",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Ramón Tamames",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Carlos de Inglaterra",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "El cigala",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Briatore",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Salmán bin Abdulaziz",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        },
+        {
+          "draftOrder": 12,
+          "name": "Davicin",
+          "captainSlot": 2,
+          "captainName": "Peso Pluma",
+          "captainPoints": 0.0,
+          "picks": [
+            {
+              "slot": 1,
+              "name": "El Jincho",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 2,
+              "name": "Peso Pluma",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 3,
+              "name": "Carmelo Carpanta",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 4,
+              "name": "Kase O",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 5,
+              "name": "Rober Wido",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 6,
+              "name": "Frank Cuesta",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 7,
+              "name": "Jaime Peñafiel",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            },
+            {
+              "slot": 8,
+              "name": "Mohamed VI de Marruecos",
+              "points": 0.0,
+              "isDeceased": false,
+              "isNational": false,
+              "sourceUrl": "",
+              "deathDate": "",
+              "ageBracket": null,
+              "notes": ""
+            }
+          ],
+          "totalPoints": 0.0,
+          "candidatePool": []
+        }
+      ]
+    }
+  ]
+}

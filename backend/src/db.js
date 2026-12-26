@@ -1,0 +1,737 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import { hashPasswordSync, normalizeIdentity } from './auth.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const DEFAULT_DB_PATH = path.resolve(__dirname, '../data/necroporra.db');
+export const SEED_PATH = path.resolve(__dirname, '../../data/seed.json');
+
+export const DEFAULT_RULES = {
+  picksCount: 8,
+  minNationalQuota: 3,
+  candidatePoolSize: 15,
+  scoringGeneral: [
+    'Los picks se componen de 8 personas.',
+    'Se deberá elegir un capitán, el cual contará el doble.',
+    'Si no se elige capitán en el tiempo indicado, se considerará el 1er pick como tal.',
+    'La muerte tendrá que ser confirmada por fuentes oficiales (prensa).',
+  ],
+  scoringBrackets: [
+    { label: '0-30 años', points: 4 },
+    { label: '31-50 años', points: 3 },
+    { label: '51-70 años', points: 2 },
+    { label: '70-85 años', points: 1 },
+    { label: '>85 años', points: 0.5 },
+  ],
+  electionRules: [],
+  restrictions: [],
+};
+
+const ALIAS_CANONICAL_MAP = new Map([
+  ['cob', { key: 'victor cob', canonical: 'Victor Cob' }],
+  ['victor cob', { key: 'victor cob', canonical: 'Victor Cob' }],
+  ['martinez', { key: 'martinez', canonical: 'Martínez' }],
+  ['buron', { key: 'buron', canonical: 'Burón' }],
+]);
+
+export function roundPoints(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Number(num.toFixed(2));
+}
+
+export function normalizeBaseName(name) {
+  return String(name ?? '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function resolveAlias(rawName) {
+  const trimmed = String(rawName ?? '').trim().replace(/\s+/g, ' ');
+  const baseKey = normalizeBaseName(trimmed);
+  const mapped = ALIAS_CANONICAL_MAP.get(baseKey);
+  if (mapped) {
+    return { key: mapped.key, preferred: mapped.canonical, raw: trimmed };
+  }
+  return { key: baseKey, preferred: null, raw: trimmed };
+}
+
+function hasDiacritics(str) {
+  return str !== str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+export function loadSeedData(seedPath = SEED_PATH) {
+  const raw = fs.readFileSync(seedPath, 'utf8');
+  return JSON.parse(raw);
+}
+
+function runInTransaction(db, fn) {
+  db.exec('BEGIN');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
+export function ensureSchema(db) {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS editions (
+      year INTEGER PRIMARY KEY,
+      status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'finished')),
+      rules_json TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS participants (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      edition_year INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      draft_order INTEGER NOT NULL DEFAULT 1,
+      captain_slot INTEGER NOT NULL DEFAULT 1 CHECK (captain_slot BETWEEN 1 AND 8),
+      candidate_pool_json TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (edition_year, name),
+      FOREIGN KEY (edition_year) REFERENCES editions(year) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS picks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      participant_id INTEGER NOT NULL,
+      slot INTEGER NOT NULL CHECK (slot BETWEEN 1 AND 8),
+      name TEXT NOT NULL DEFAULT '',
+      points REAL NOT NULL DEFAULT 0,
+      is_deceased INTEGER NOT NULL DEFAULT 0 CHECK (is_deceased IN (0, 1)),
+      is_national INTEGER NOT NULL DEFAULT 0 CHECK (is_national IN (0, 1)),
+      age_bracket TEXT,
+      death_date TEXT NOT NULL DEFAULT '',
+      source_url TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (participant_id, slot),
+      FOREIGN KEY (participant_id) REFERENCES participants(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_participants_edition ON participants(edition_year, draft_order);
+    CREATE INDEX IF NOT EXISTS idx_picks_participant ON picks(participant_id, slot);
+
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL UNIQUE,
+      display_name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL CHECK (role IN ('admin', 'participant')),
+      participant_name TEXT DEFAULT NULL,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      must_change_password INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      last_login_at TEXT DEFAULT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      token_hash TEXT NOT NULL UNIQUE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      user_agent TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+  `);
+}
+
+function seedAuthDefaults(db) {
+  const usersCountRow = db.prepare('SELECT COUNT(*) AS count FROM users').get();
+  if (Number(usersCountRow?.count ?? 0) === 0) {
+    const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim().toLowerCase();
+    const envPassword = process.env.ADMIN_PASSWORD;
+    const adminPassword = envPassword || 'Necroporra2026!';
+    const mustChangePassword = envPassword ? 0 : 1;
+    const passwordHash = hashPasswordSync(adminPassword);
+    const createdAt = new Date().toISOString();
+
+    db.prepare(
+      `INSERT INTO users (
+        username, display_name, password_hash, role, participant_name,
+        is_active, must_change_password, created_at
+      ) VALUES (?, ?, ?, 'admin', NULL, 1, ?, ?)`
+    ).run(adminUsername, 'Administrador', passwordHash, mustChangePassword, createdAt);
+  }
+
+  const insertSetting = db.prepare(
+    `INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)`
+  );
+  insertSetting.run('registration_enabled', '1');
+  insertSetting.run('invite_code', process.env.INVITE_CODE || 'NECRO2026');
+}
+
+export function getAppSettings(db) {
+  const rows = db.prepare('SELECT key, value FROM app_settings').all();
+  const map = new Map(rows.map((r) => [String(r.key), String(r.value)]));
+  return {
+    registrationEnabled: map.get('registration_enabled') === '1',
+    inviteCode: map.get('invite_code') ?? 'NECRO2026',
+  };
+}
+
+export function updateAppSettings(db, patch = {}) {
+  const upsert = db.prepare(
+    `INSERT INTO app_settings (key, value) VALUES (?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value`
+  );
+  if (patch.registrationEnabled !== undefined) {
+    upsert.run('registration_enabled', patch.registrationEnabled ? '1' : '0');
+  }
+  if (patch.inviteCode !== undefined) {
+    upsert.run('invite_code', String(patch.inviteCode));
+  }
+  return getAppSettings(db);
+}
+
+export function getUserRowById(db, userId) {
+  return (
+    db
+      .prepare(
+        `SELECT id, username, display_name, password_hash, role, participant_name,
+                is_active, must_change_password, created_at, last_login_at
+         FROM users WHERE id = ?`
+      )
+      .get(userId) ?? null
+  );
+}
+
+export function getUserRowByUsername(db, username) {
+  return (
+    db
+      .prepare(
+        `SELECT id, username, display_name, password_hash, role, participant_name,
+                is_active, must_change_password, created_at, last_login_at
+         FROM users WHERE username = ?`
+      )
+      .get(username) ?? null
+  );
+}
+
+export function countActiveAdmins(db) {
+  const row = db
+    .prepare(`SELECT COUNT(*) AS count FROM users WHERE role = 'admin' AND is_active = 1`)
+    .get();
+  return Number(row?.count ?? 0);
+}
+
+export function findUserByParticipantIdentity(db, participantName, excludeUserId = null) {
+  const target = normalizeIdentity(participantName);
+  if (!target) return null;
+  const rows = db
+    .prepare('SELECT id, participant_name FROM users WHERE participant_name IS NOT NULL')
+    .all();
+  return (
+    rows.find(
+      (row) =>
+        (excludeUserId === null || Number(row.id) !== Number(excludeUserId)) &&
+        normalizeIdentity(row.participant_name) === target
+    ) ?? null
+  );
+}
+
+export function findParticipantByIdentityInEdition(db, year, name, excludeParticipantId = null) {
+  const target = normalizeIdentity(name);
+  if (!target) return null;
+  const rows = db
+    .prepare('SELECT id, name FROM participants WHERE edition_year = ?')
+    .all(year);
+  return (
+    rows.find(
+      (row) =>
+        (excludeParticipantId === null || Number(row.id) !== Number(excludeParticipantId)) &&
+        normalizeIdentity(row.name) === target
+    ) ?? null
+  );
+}
+
+function insertSeedData(db, seedData) {
+  const insertEdition = db.prepare(
+    `INSERT INTO editions (year, status, rules_json) VALUES (?, ?, ?)`
+  );
+  const insertParticipant = db.prepare(
+    `INSERT INTO participants (edition_year, name, draft_order, captain_slot, candidate_pool_json)
+     VALUES (?, ?, ?, ?, ?)`
+  );
+  const insertPick = db.prepare(
+    `INSERT INTO picks (
+      participant_id, slot, name, points, is_deceased, is_national,
+      age_bracket, death_date, source_url, notes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+
+  for (const edition of seedData.editions ?? []) {
+    const status = edition.status === 'finished' ? 'finished' : 'active';
+    const rules = edition.rules ?? DEFAULT_RULES;
+    insertEdition.run(edition.year, status, JSON.stringify(rules));
+
+    for (const [idx, participant] of (edition.participants ?? []).entries()) {
+      const captainSlot = clampSlot(participant.captainSlot ?? 1);
+      const draftOrder = Number.isInteger(participant.draftOrder) && participant.draftOrder > 0
+        ? participant.draftOrder
+        : idx + 1;
+      const candidatePool = Array.isArray(participant.candidatePool)
+        ? participant.candidatePool.map((item) => String(item).trim()).filter(Boolean)
+        : [];
+
+      const res = insertParticipant.run(
+        edition.year,
+        String(participant.name).trim(),
+        draftOrder,
+        captainSlot,
+        JSON.stringify(candidatePool)
+      );
+      const participantId = Number(res.lastInsertRowid);
+
+      const picksBySlot = new Map();
+      for (const [pIdx, pick] of (participant.picks ?? []).entries()) {
+        const slot = clampSlot(pick.slot ?? pIdx + 1);
+        picksBySlot.set(slot, pick);
+      }
+
+      for (let slot = 1; slot <= 8; slot += 1) {
+        const pick = picksBySlot.get(slot) ?? {};
+        const points = roundPoints(pick.points ?? 0);
+        const isDeceased = Boolean(pick.isDeceased || points > 0) ? 1 : 0;
+        const isNational = Boolean(pick.isNational) ? 1 : 0;
+        insertPick.run(
+          participantId,
+          slot,
+          String(pick.name ?? ''),
+          points,
+          isDeceased,
+          isNational,
+          pick.ageBracket ?? null,
+          String(pick.deathDate ?? ''),
+          String(pick.sourceUrl ?? ''),
+          String(pick.notes ?? '')
+        );
+      }
+    }
+  }
+}
+
+export function clampSlot(value) {
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < 1 || num > 8) return 1;
+  return num;
+}
+
+export function resetDatabase(db, seedData = loadSeedData()) {
+  runInTransaction(db, () => {
+    db.exec('DELETE FROM picks');
+    db.exec('DELETE FROM participants');
+    db.exec('DELETE FROM editions');
+    const seqTable = db
+      .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'sqlite_sequence'`)
+      .get();
+    if (seqTable) {
+      db.exec(`DELETE FROM sqlite_sequence WHERE name IN ('participants', 'picks')`);
+    }
+    insertSeedData(db, seedData);
+  });
+  return getEditionsCount(db);
+}
+
+export function openDatabase(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) {
+  const isMemory = dbPath === ':memory:';
+  const resolvedPath = isMemory ? ':memory:' : path.resolve(dbPath);
+
+  if (!isMemory) {
+    fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
+  }
+
+  const db = new DatabaseSync(resolvedPath);
+  db.exec('PRAGMA foreign_keys = ON;');
+  if (!isMemory) {
+    db.exec('PRAGMA journal_mode = WAL;');
+  }
+
+  ensureSchema(db);
+
+  if (getEditionsCount(db) === 0) {
+    const seedData = loadSeedData();
+    runInTransaction(db, () => {
+      insertSeedData(db, seedData);
+    });
+  }
+
+  seedAuthDefaults(db);
+
+  return { db, dbPath: resolvedPath };
+}
+
+export function getEditionsCount(db) {
+  const row = db.prepare('SELECT COUNT(*) AS count FROM editions').get();
+  return Number(row?.count ?? 0);
+}
+
+function safeParseJson(text, fallback) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
+  }
+}
+
+export function mapPickRow(row) {
+  return {
+    id: Number(row.id),
+    participantId: Number(row.participant_id),
+    slot: Number(row.slot),
+    name: String(row.name ?? ''),
+    points: roundPoints(row.points),
+    isDeceased: Boolean(row.is_deceased),
+    isNational: Boolean(row.is_national),
+    ageBracket: row.age_bracket ?? null,
+    deathDate: String(row.death_date ?? ''),
+    sourceUrl: String(row.source_url ?? ''),
+    notes: String(row.notes ?? ''),
+  };
+}
+
+export function buildParticipant(row, pickRows) {
+  const picks = [...pickRows]
+    .sort((a, b) => Number(a.slot) - Number(b.slot))
+    .map(mapPickRow);
+
+  const captainSlot = clampSlot(row.captain_slot);
+  const captainPick = picks.find((p) => p.slot === captainSlot) || picks[0];
+  const captainName = captainPick?.name || '';
+  const captainPoints = captainPick ? captainPick.points : 0;
+  const picksSum = picks.reduce((sum, p) => sum + p.points, 0);
+  const totalPoints = roundPoints(captainPoints + picksSum);
+  const hitsCount = picks.filter((p) => p.isDeceased || p.points > 0).length;
+  const nationalCount = picks.filter((p) => p.isNational).length;
+
+  const parsedPool = safeParseJson(row.candidate_pool_json, []);
+  const candidatePool = Array.isArray(parsedPool)
+    ? parsedPool.map((item) => String(item))
+    : [];
+
+  return {
+    id: Number(row.id),
+    editionYear: Number(row.edition_year),
+    name: String(row.name),
+    draftOrder: Number(row.draft_order),
+    captainSlot,
+    captainName,
+    captainPoints,
+    picks,
+    totalPoints,
+    hitsCount,
+    nationalCount,
+    candidatePool,
+  };
+}
+
+export function buildStandings(participants) {
+  return [...participants]
+    .sort((a, b) => {
+      if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+      if (b.hitsCount !== a.hitsCount) return b.hitsCount - a.hitsCount;
+      if (b.captainPoints !== a.captainPoints) return b.captainPoints - a.captainPoints;
+      return a.draftOrder - b.draftOrder;
+    })
+    .map((p, index) => ({
+      position: index + 1,
+      participantId: p.id,
+      name: p.name,
+      points: p.totalPoints,
+      hitsCount: p.hitsCount,
+      captainPoints: p.captainPoints,
+      captainName: p.captainName,
+    }));
+}
+
+export function getParticipantById(db, participantId) {
+  const row = db
+    .prepare(
+      `SELECT id, edition_year, name, draft_order, captain_slot, candidate_pool_json
+       FROM participants WHERE id = ?`
+    )
+    .get(participantId);
+  if (!row) return null;
+
+  const pickRows = db
+    .prepare(
+      `SELECT id, participant_id, slot, name, points, is_deceased, is_national,
+              age_bracket, death_date, source_url, notes
+       FROM picks WHERE participant_id = ? ORDER BY slot ASC`
+    )
+    .all(row.id);
+
+  return buildParticipant(row, pickRows);
+}
+
+export function getPickById(db, pickId) {
+  const row = db
+    .prepare(
+      `SELECT id, participant_id, slot, name, points, is_deceased, is_national,
+              age_bracket, death_date, source_url, notes
+       FROM picks WHERE id = ?`
+    )
+    .get(pickId);
+  return row ? mapPickRow(row) : null;
+}
+
+export function getEditionDetail(db, year) {
+  const editionRow = db
+    .prepare(`SELECT year, status, rules_json FROM editions WHERE year = ?`)
+    .get(year);
+  if (!editionRow) return null;
+
+  const participantRows = db
+    .prepare(
+      `SELECT id, edition_year, name, draft_order, captain_slot, candidate_pool_json
+       FROM participants
+       WHERE edition_year = ?
+       ORDER BY draft_order ASC, id ASC`
+    )
+    .all(year);
+
+  const pickRows = db
+    .prepare(
+      `SELECT pk.id, pk.participant_id, pk.slot, pk.name, pk.points, pk.is_deceased,
+              pk.is_national, pk.age_bracket, pk.death_date, pk.source_url, pk.notes
+       FROM picks pk
+       JOIN participants pt ON pt.id = pk.participant_id
+       WHERE pt.edition_year = ?
+       ORDER BY pk.participant_id ASC, pk.slot ASC`
+    )
+    .all(year);
+
+  const picksByParticipant = new Map();
+  for (const pk of pickRows) {
+    const pid = Number(pk.participant_id);
+    if (!picksByParticipant.has(pid)) picksByParticipant.set(pid, []);
+    picksByParticipant.get(pid).push(pk);
+  }
+
+  const participants = participantRows.map((row) =>
+    buildParticipant(row, picksByParticipant.get(Number(row.id)) ?? [])
+  );
+  const standings = buildStandings(participants);
+
+  const totalPicksFilled = participants.reduce(
+    (sum, p) => sum + p.picks.filter((pk) => pk.name.trim().length > 0).length,
+    0
+  );
+  const totalDeceased = participants.reduce((sum, p) => sum + p.hitsCount, 0);
+  const totalPoints = roundPoints(
+    participants.reduce((sum, p) => sum + p.totalPoints, 0)
+  );
+  const top = standings[0];
+  const hasLeader = Boolean(top && top.points > 0);
+
+  return {
+    year: Number(editionRow.year),
+    status: editionRow.status === 'finished' ? 'finished' : 'active',
+    rules: safeParseJson(editionRow.rules_json, DEFAULT_RULES),
+    participants,
+    standings,
+    stats: {
+      totalParticipants: participants.length,
+      totalPicksFilled,
+      totalDeceased,
+      totalPoints,
+      leaderName: hasLeader ? top.name : null,
+      leaderPoints: hasLeader ? top.points : 0,
+    },
+  };
+}
+
+export function getAllEditionDetails(db) {
+  const rows = db
+    .prepare(`SELECT year FROM editions ORDER BY year DESC`)
+    .all();
+  return rows.map((row) => getEditionDetail(db, Number(row.year))).filter(Boolean);
+}
+
+export function getEditionSummaries(db) {
+  return getAllEditionDetails(db).map((ed) => ({
+    year: ed.year,
+    status: ed.status,
+    participantsCount: ed.stats.totalParticipants,
+    totalDeceased: ed.stats.totalDeceased,
+    totalPoints: ed.stats.totalPoints,
+    leader: ed.stats.leaderName
+      ? { name: ed.stats.leaderName, points: ed.stats.leaderPoints }
+      : null,
+  }));
+}
+
+export function getHistory(db) {
+  const editions = getAllEditionDetails(db); // year DESC
+
+  const champions = editions.map((ed) => {
+    const first = ed.standings[0];
+    const second = ed.standings[1];
+    const hasChampion = Boolean(first && first.points > 0);
+    const hasRunnerUp = Boolean(second && second.points > 0);
+    return {
+      year: ed.year,
+      status: ed.status,
+      championName: hasChampion ? first.name : null,
+      points: hasChampion ? first.points : 0,
+      runnerUpName: hasRunnerUp ? second.name : null,
+      runnerUpPoints: hasRunnerUp ? second.points : 0,
+      participantsCount: ed.participants.length,
+    };
+  });
+
+  const allTimeMap = new Map();
+  const memorialFeed = [];
+
+  for (const ed of editions) {
+    const standingByParticipantId = new Map(
+      ed.standings.map((s) => [s.participantId, s])
+    );
+
+    for (const p of ed.participants) {
+      const aliasInfo = resolveAlias(p.name);
+      let entry = allTimeMap.get(aliasInfo.key);
+      if (!entry) {
+        entry = {
+          key: aliasInfo.key,
+          preferred: aliasInfo.preferred,
+          nameCounts: new Map(),
+          aliasesSet: new Set(),
+          editionsSet: new Set(),
+          titles: 0,
+          podiums: 0,
+          totalPoints: 0,
+          totalHits: 0,
+          bestYear: null,
+          bestPoints: -1,
+        };
+        allTimeMap.set(aliasInfo.key, entry);
+      }
+
+      entry.aliasesSet.add(aliasInfo.raw);
+      entry.nameCounts.set(aliasInfo.raw, (entry.nameCounts.get(aliasInfo.raw) ?? 0) + 1);
+      if (aliasInfo.preferred) entry.preferred = aliasInfo.preferred;
+
+      entry.editionsSet.add(ed.year);
+      entry.totalPoints = roundPoints(entry.totalPoints + p.totalPoints);
+      entry.totalHits += p.hitsCount;
+
+      if (
+        p.totalPoints > entry.bestPoints ||
+        (p.totalPoints === entry.bestPoints && (entry.bestYear === null || ed.year > entry.bestYear))
+      ) {
+        entry.bestPoints = p.totalPoints;
+        entry.bestYear = ed.year;
+      }
+
+      const standing = standingByParticipantId.get(p.id);
+      if (ed.status === 'finished' && standing && standing.points > 0) {
+        if (standing.position === 1) entry.titles += 1;
+        if (standing.position <= 3) entry.podiums += 1;
+      }
+
+      for (const pk of p.picks) {
+        if (pk.isDeceased || pk.points > 0) {
+          const isCaptain = pk.slot === p.captainSlot;
+          const totalAwarded = isCaptain ? roundPoints(pk.points * 2) : pk.points;
+          memorialFeed.push({
+            year: ed.year,
+            participantId: p.id,
+            participantName: p.name,
+            pickId: pk.id,
+            slot: pk.slot,
+            pickName: pk.name,
+            basePoints: pk.points,
+            isCaptain,
+            totalAwarded,
+            ageBracket: pk.ageBracket,
+            deathDate: pk.deathDate,
+            sourceUrl: pk.sourceUrl,
+            notes: pk.notes,
+          });
+        }
+      }
+    }
+  }
+
+  const allTimeLeaderboard = [...allTimeMap.values()]
+    .map((entry) => {
+      let canonicalName = entry.preferred;
+      if (!canonicalName) {
+        canonicalName = [...entry.nameCounts.entries()].sort((a, b) => {
+          if (b[1] !== a[1]) return b[1] - a[1];
+          const aAcc = hasDiacritics(a[0]) ? 1 : 0;
+          const bAcc = hasDiacritics(b[0]) ? 1 : 0;
+          if (bAcc !== aAcc) return bAcc - aAcc;
+          return b[0].length - a[0].length;
+        })[0][0];
+      }
+
+      const aliases = [...entry.aliasesSet].sort((a, b) => {
+        if (a === canonicalName) return -1;
+        if (b === canonicalName) return 1;
+        return a.localeCompare(b, 'es');
+      });
+
+      return {
+        canonicalName,
+        aliases,
+        editionsPlayed: entry.editionsSet.size,
+        titles: entry.titles,
+        podiums: entry.podiums,
+        totalPoints: entry.totalPoints,
+        totalHits: entry.totalHits,
+        bestYear: entry.bestYear,
+        bestPoints: entry.bestPoints < 0 ? 0 : entry.bestPoints,
+      };
+    })
+    .sort((a, b) => {
+      if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+      if (b.titles !== a.titles) return b.titles - a.titles;
+      if (b.podiums !== a.podiums) return b.podiums - a.podiums;
+      if (b.totalHits !== a.totalHits) return b.totalHits - a.totalHits;
+      if (b.editionsPlayed !== a.editionsPlayed) return b.editionsPlayed - a.editionsPlayed;
+      return a.canonicalName.localeCompare(b.canonicalName, 'es');
+    });
+
+  memorialFeed.sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year;
+    if (b.totalAwarded !== a.totalAwarded) return b.totalAwarded - a.totalAwarded;
+    const cmp = a.participantName.localeCompare(b.participantName, 'es');
+    if (cmp !== 0) return cmp;
+    return a.slot - b.slot;
+  });
+
+  return {
+    champions,
+    allTimeLeaderboard,
+    memorialFeed,
+  };
+}
+
+export function withTransaction(db, fn) {
+  return runInTransaction(db, fn);
+}
