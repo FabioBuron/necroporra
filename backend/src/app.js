@@ -351,6 +351,7 @@ export function createApp({
   const allowedOriginSet = parseAllowedOrigins(allowedOrigins);
 
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.locals.db = db;
   app.locals.dbPath = resolvedDbPath;
 
@@ -361,7 +362,12 @@ export function createApp({
     const origin = req.headers.origin;
     res.setHeader('Vary', 'Origin');
 
-    if (origin && isAllowedOrigin(origin, allowedOriginSet)) {
+    const host = req.headers.host;
+    const isSameOrigin =
+      Boolean(origin && host) &&
+      (origin === `https://${host}` || origin === `http://${host}`);
+
+    if (origin && (isSameOrigin || isAllowedOrigin(origin, allowedOriginSet))) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');

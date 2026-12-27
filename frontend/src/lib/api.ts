@@ -25,7 +25,25 @@ import { offlineStore } from './offlineStore';
 const API_URL_STORAGE_KEY = 'necroporra_api_url';
 export const AUTH_TOKEN_STORAGE_KEY = 'necroporra_auth_token';
 export const DEFAULT_API_URL = 'http://localhost:3001';
-const HEALTH_TIMEOUT_MS = 1800;
+const HEALTH_TIMEOUT_MS = 4500;
+
+export function getDefaultApiUrl(): string {
+  if (typeof window !== 'undefined' && window.location) {
+    const protocol = window.location.protocol ?? '';
+    const hostname = window.location.hostname ?? '';
+    const port = window.location.port ?? '';
+    const origin = window.location.origin ?? '';
+    const isHttp = protocol === 'https:' || protocol === 'http:';
+    const isGitHubPages = hostname.endsWith('.github.io');
+    const isViteDev =
+      (hostname === 'localhost' || hostname === '127.0.0.1') && port === '5173';
+    const isTestHost = hostname === 'localhost' && !port;
+    if (isHttp && hostname && !isGitHubPages && !isViteDev && !isTestHost && origin && origin !== 'null') {
+      return normalizeApiUrl(origin);
+    }
+  }
+  return DEFAULT_API_URL;
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -116,7 +134,7 @@ export function resolveInitialApiConfig(): ResolvedApiConfig {
 
         const validated = fromQuery ? parseValidApiUrl(fromQuery) : null;
         if (validated) {
-          const currentBase = savedUrl ?? DEFAULT_API_URL;
+          const currentBase = savedUrl ?? getDefaultApiUrl();
           const isDifferentOrigin =
             getApiOrigin(validated) !== getApiOrigin(currentBase);
 
@@ -149,7 +167,7 @@ export function resolveInitialApiConfig(): ResolvedApiConfig {
     return { apiUrl: normalizeApiUrl(fromEnv), pendingApiUrl };
   }
 
-  return { apiUrl: DEFAULT_API_URL, pendingApiUrl };
+  return { apiUrl: getDefaultApiUrl(), pendingApiUrl };
 }
 
 export function resolveInitialApiUrl(): string {
@@ -157,7 +175,7 @@ export function resolveInitialApiUrl(): string {
 }
 
 export function saveApiUrl(url: string): string {
-  const cleaned = normalizeApiUrl(url) || DEFAULT_API_URL;
+  const cleaned = normalizeApiUrl(url) || getDefaultApiUrl();
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(API_URL_STORAGE_KEY, cleaned);
@@ -176,7 +194,7 @@ export function clearSavedApiUrl(): string {
       // Ignore storage errors
     }
   }
-  return DEFAULT_API_URL;
+  return getDefaultApiUrl();
 }
 
 export function getStoredAuthToken(): string | null {
