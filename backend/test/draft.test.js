@@ -772,8 +772,6 @@ describe('Pre-Draft & Snake Draft Engine', () => {
   });
 
   it('supports provisional captain during 15-candidate phase and final captain confirmation among the 8 drafted picks', async () => {
-    const adminToken = await loginAsAdmin(ctx);
-
     const createRes = await ctx.req('/api/editions', {
       method: 'POST',
       headers: bearer(adminToken),
@@ -786,7 +784,7 @@ describe('Pre-Draft & Snake Draft Engine', () => {
         await ctx.req('/api/editions/2028/participants', {
           method: 'POST',
           headers: bearer(adminToken),
-          body: JSON.stringify({ name: 'Fabio' }),
+          body: JSON.stringify({ name: 'Burón' }),
         })
       ).json()
     ).participant;
@@ -800,56 +798,50 @@ describe('Pre-Draft & Snake Draft Engine', () => {
       ).json()
     ).participant;
 
-    // Register Fabio as participant
-    const fabioToken = await registerParticipant(ctx, {
-      username: 'fabio_cap2028',
-      participantName: 'Fabio',
-    });
-
     // Reject provisional captain not in candidate pool
     const badProv = await ctx.req(`/api/participants/${p1.id}/candidates`, {
       method: 'PUT',
-      headers: bearer(fabioToken),
+      headers: bearer(buronToken),
       body: JSON.stringify({
-        candidates: makeCandidates('FabioCand', 15),
+        candidates: makeCandidates('BuronCand', 15),
         provisionalCaptain: 'No Existe',
       }),
     });
     assert.equal(badProv.status, 400);
 
-    // Fabio chooses candidate #3 as provisional captain
-    const fabioList = makeCandidates('FabioCand', 15);
+    // Burón chooses candidate #3 as provisional captain
+    const buronList = makeCandidates('BuronCand', 15);
     const saveP1 = await ctx.req(`/api/participants/${p1.id}/candidates`, {
       method: 'PUT',
-      headers: bearer(fabioToken),
+      headers: bearer(buronToken),
       body: JSON.stringify({
-        candidates: fabioList,
-        provisionalCaptain: fabioList[2], // #3
+        candidates: buronList,
+        provisionalCaptain: buronList[2], // #3
       }),
     });
     assert.equal(saveP1.status, 200);
     const saveP1Body = await saveP1.json();
-    assert.equal(saveP1Body.participant.provisionalCaptain, fabioList[2]);
+    assert.equal(saveP1Body.participant.provisionalCaptain, buronList[2]);
 
     // Public view masks provisionalCaptain during draft
     const pubDraft = await (await ctx.req('/api/editions/2028')).json();
-    const pubFabio = pubDraft.participants.find((p) => p.id === p1.id);
-    assert.equal(pubFabio.provisionalCaptain, '');
+    const pubBuron = pubDraft.participants.find((p) => p.id === p1.id);
+    assert.equal(pubBuron.provisionalCaptain, '');
 
-    // Alba chooses Fabio's #1 as her provisional captain (will be stolen by Fabio!)
-    const albaList = [fabioList[0], ...makeCandidates('AlbaCand', 14)];
+    // Alba chooses Burón's #1 as her provisional captain (will be stolen by Burón!)
+    const albaList = [buronList[0], ...makeCandidates('AlbaCand', 14)];
     const saveP2 = await ctx.req(`/api/participants/${p2.id}/candidates`, {
       method: 'PUT',
-      headers: bearer(adminToken),
+      headers: bearer(albaToken),
       body: JSON.stringify({
         candidates: albaList,
-        provisionalCaptain: fabioList[0],
+        provisionalCaptain: buronList[0],
       }),
     });
     assert.equal(saveP2.status, 200);
 
-    // Run draft with custom order [Fabio, Alba]: Fabio gets FabioCand 1..8 (so FabioCand 3 is his slot 3!),
-    // Alba misses FabioCand 1 (taken by Fabio) so her provisional captain falls back to slot 1!
+    // Run draft with custom order [Burón, Alba]: Burón gets BuronCand 1..8 (so BuronCand 3 is slot 3!),
+    // Alba misses BuronCand 1 (taken by Burón) so her provisional captain falls back to slot 1!
     const runRes = await ctx.req('/api/editions/2028/run-draft', {
       method: 'POST',
       headers: bearer(adminToken),
@@ -858,21 +850,21 @@ describe('Pre-Draft & Snake Draft Engine', () => {
     assert.equal(runRes.status, 200);
     const { edition } = await runRes.json();
 
-    const draftedFabio = edition.participants.find((p) => p.id === p1.id);
+    const draftedBuron = edition.participants.find((p) => p.id === p1.id);
     const draftedAlba = edition.participants.find((p) => p.id === p2.id);
 
-    assert.equal(draftedFabio.captainSlot, 3);
-    assert.equal(draftedFabio.captainName, fabioList[2]);
-    assert.equal(draftedFabio.captainConfirmed, false);
+    assert.equal(draftedBuron.captainSlot, 3);
+    assert.equal(draftedBuron.captainName, buronList[2]);
+    assert.equal(draftedBuron.captainConfirmed, false);
 
     assert.equal(draftedAlba.captainSlot, 1);
     assert.equal(draftedAlba.captainName, 'AlbaCand 1');
     assert.equal(draftedAlba.captainConfirmed, false);
 
-    // Fabio confirms his final captain among his 8 picks (switches to slot 5!)
+    // Burón confirms his final captain among his 8 picks (switches to slot 5!)
     const confirmRes = await ctx.req(`/api/participants/${p1.id}/captain`, {
       method: 'PATCH',
-      headers: bearer(fabioToken),
+      headers: bearer(buronToken),
       body: JSON.stringify({ captainSlot: 5 }),
     });
     assert.equal(confirmRes.status, 200);
@@ -880,10 +872,10 @@ describe('Pre-Draft & Snake Draft Engine', () => {
     assert.equal(confirmBody.participant.captainSlot, 5);
     assert.equal(confirmBody.participant.captainConfirmed, true);
 
-    // Fabio cannot confirm Alba's captain (403)
+    // Burón cannot confirm Alba's captain (403)
     const stealConfirm = await ctx.req(`/api/participants/${p2.id}/captain`, {
       method: 'PATCH',
-      headers: bearer(fabioToken),
+      headers: bearer(buronToken),
       body: JSON.stringify({ captainSlot: 2 }),
     });
     assert.equal(stealConfirm.status, 403);

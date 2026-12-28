@@ -1151,7 +1151,7 @@ export function createApp({
       }
 
       const shouldConfirmCaptain =
-        body.captainSlot !== undefined && editionStatus === 'active';
+        body.captainSlot !== undefined && existing.edition_status === 'active';
       db.prepare(
         `UPDATE participants
          SET name = ?, draft_order = ?, captain_slot = ?, candidate_pool_json = ?,
