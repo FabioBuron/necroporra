@@ -216,8 +216,12 @@ export default function App() {
           if (targetYear !== section.year) {
             setActiveSection({ kind: 'edition', year: targetYear });
           }
-          const detail = await api.getEdition(targetYear);
+          const [detail, hist] = await Promise.all([
+            api.getEdition(targetYear),
+            api.getHistory().catch(() => null),
+          ]);
           setEditionDetail(detail);
+          if (hist) setHistoryData(hist);
         }
       } catch (err) {
         pushToast(
@@ -464,7 +468,12 @@ export default function App() {
     if (!editionDetail) return;
     const updated = await api.updatePick(editionDetail.year, pickId, payload);
     setEditionDetail(updated);
-    setEditions(await api.getEditions());
+    const [edList, hist] = await Promise.all([
+      api.getEditions(),
+      api.getHistory().catch(() => null),
+    ]);
+    setEditions(edList);
+    if (hist) setHistoryData(hist);
     pushToast(
       'success',
       payload.isDeceased ? 'Fallecimiento registrado' : 'Pick actualizado',
@@ -483,7 +492,12 @@ export default function App() {
       ? await api.updateParticipant(editionDetail.year, existingId, payload)
       : await api.createParticipant(editionDetail.year, payload);
     setEditionDetail(updated);
-    setEditions(await api.getEditions());
+    const [edList, hist] = await Promise.all([
+      api.getEditions(),
+      api.getHistory().catch(() => null),
+    ]);
+    setEditions(edList);
+    if (hist) setHistoryData(hist);
     pushToast(
       'success',
       existingId ? 'Participante actualizado' : 'Participante añadido',
@@ -874,6 +888,8 @@ export default function App() {
                   year={editionDetail.year}
                   status={editionDetail.status}
                   standings={editionDetail.standings}
+                  globalLeaderboard={historyData?.allTimeLeaderboard ?? []}
+                  editionsCount={historyData?.champions.length ?? editions.length}
                   onSelectParticipant={handleHighlightParticipant}
                   showPodium
                 />
@@ -1059,6 +1075,8 @@ export default function App() {
                   year={editionDetail.year}
                   status={editionDetail.status}
                   standings={editionDetail.standings}
+                  globalLeaderboard={historyData?.allTimeLeaderboard ?? []}
+                  editionsCount={historyData?.champions.length ?? editions.length}
                   onSelectParticipant={handleHighlightParticipant}
                 />
               </div>

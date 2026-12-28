@@ -48,7 +48,7 @@ export function PalmaresView({ history, onSelectEdition }: PalmaresViewProps) {
           {(
             [
               { id: 'champions', label: 'Campeones' },
-              { id: 'alltime', label: 'Histórico' },
+              { id: 'alltime', label: 'Global' },
               { id: 'hits', label: 'Aciertos' },
             ] as const
           ).map((tab) => (
