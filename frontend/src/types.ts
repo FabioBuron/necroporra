@@ -203,6 +203,16 @@ export interface AuthSettings {
   inviteCode?: string;
 }
 
+export interface RegistrationParticipantOption {
+  name: string;
+  claimed: boolean;
+}
+
+export interface RegistrationOptionsResponse {
+  registrationEnabled: boolean;
+  participants: RegistrationParticipantOption[];
+}
+
 export interface HealthResponse {
   ok: boolean;
   service?: string;

@@ -320,6 +320,39 @@ export function findParticipantByIdentityInEdition(db, year, name, excludePartic
   );
 }
 
+export function getRegistrationParticipantOptions(db) {
+  const participantRows = db
+    .prepare(
+      `SELECT name, edition_year
+       FROM participants
+       ORDER BY edition_year DESC, draft_order ASC, id ASC`
+    )
+    .all();
+
+  const claimedRows = db
+    .prepare('SELECT participant_name FROM users WHERE participant_name IS NOT NULL')
+    .all();
+
+  const claimedKeys = new Set();
+  for (const row of claimedRows) {
+    const key = normalizeIdentity(row.participant_name);
+    if (key) claimedKeys.add(key);
+  }
+
+  const byKey = new Map();
+  for (const row of participantRows) {
+    const cleanName = String(row.name ?? '').trim();
+    const key = normalizeIdentity(cleanName);
+    if (!key || byKey.has(key)) continue;
+    byKey.set(key, {
+      name: cleanName,
+      claimed: claimedKeys.has(key),
+    });
+  }
+
+  return Array.from(byKey.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+
 function insertSeedData(db, seedData) {
   const insertEdition = db.prepare(
     `INSERT INTO editions (year, status, rules_json) VALUES (?, ?, ?)`

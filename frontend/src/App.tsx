@@ -1178,6 +1178,10 @@ export default function App() {
           onClose={() => setAuthModalOpen(false)}
           onLogin={handleLogin}
           onRegister={handleRegister}
+          onLoadRegistrationOptions={async () => {
+            const res = await api.getRegistrationOptions();
+            return res.participants;
+          }}
           onOpenBackendSettings={() => setBackendModalOpen(true)}
         />
       )}

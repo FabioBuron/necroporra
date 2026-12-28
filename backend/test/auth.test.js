@@ -1057,4 +1057,43 @@ describe('Necroporra Authentication & RBAC', () => {
       await localCtx.close();
     }
   });
+
+  it('exposes public registration participant options with accurate claimed flags', async () => {
+    const localCtx = await startServer();
+    try {
+      const beforeRes = await localCtx.req('/api/auth/registration-options');
+      assert.equal(beforeRes.status, 200);
+      const before = await beforeRes.json();
+      assert.equal(before.registrationEnabled, true);
+      const martinezBefore = before.participants.find((p) => p.name === 'Martinez');
+      assert.ok(martinezBefore, 'Expected Martinez in registration options');
+      assert.equal(martinezBefore.claimed, false);
+      // Should deduplicate accent variants (Martinez vs Martínez)
+      const martinezMatches = before.participants.filter((p) =>
+        p.name.toLowerCase().startsWith('mart')
+      );
+      assert.equal(martinezMatches.length, 1);
+
+      const regRes = await localCtx.req('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: 'mario_martinez',
+          password: 'Password123!',
+          displayName: 'Mario',
+          participantName: 'Martinez',
+          inviteCode: 'NECRO2026',
+        }),
+      });
+      assert.equal(regRes.status, 201);
+
+      const afterRes = await localCtx.req('/api/auth/registration-options');
+      const after = await afterRes.json();
+      const martinezAfter = after.participants.find((p) => p.name === 'Martinez');
+      assert.equal(martinezAfter.claimed, true);
+      const albaAfter = after.participants.find((p) => p.name === 'Alba');
+      assert.equal(albaAfter.claimed, false);
+    } finally {
+      await localCtx.close();
+    }
+  });
 });

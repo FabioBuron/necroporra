@@ -28,6 +28,7 @@ import {
   DEFAULT_RULES,
   findParticipantByIdentityInEdition,
   findUserByParticipantIdentity,
+  getRegistrationParticipantOptions,
   getAllEditionDetails,
   getAppSettings,
   getEditionDetail,
@@ -425,6 +426,15 @@ export function createApp({
   });
 
   // ===== Authentication & User Management =====
+
+  app.get('/api/auth/registration-options', (_req, res) => {
+    const settings = getAppSettings(db);
+    const participants = getRegistrationParticipantOptions(db);
+    res.json({
+      registrationEnabled: settings.registrationEnabled,
+      participants,
+    });
+  });
 
   app.post('/api/auth/login', async (req, res) => {
     const body = req.body ?? {};

@@ -17,6 +17,7 @@ import type {
   ParticipantInput,
   PickUpdateInput,
   RegisterInput,
+  RegistrationOptionsResponse,
   RunSnakeDraftInput,
   UpdateUserInput,
 } from '../types';
@@ -475,6 +476,15 @@ export class NecroporraApiClient {
     );
     this.setAuthToken(res.token);
     return res;
+  }
+
+  async getRegistrationOptions(): Promise<RegistrationOptionsResponse> {
+    this.requireLiveBackend();
+    return this.request<RegistrationOptionsResponse>(
+      '/api/auth/registration-options',
+      undefined,
+      { skipUnauthorizedCallback: true },
+    );
   }
 
   async register(input: RegisterInput): Promise<AuthSessionResponse> {
