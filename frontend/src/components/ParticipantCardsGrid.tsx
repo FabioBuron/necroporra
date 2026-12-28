@@ -219,6 +219,12 @@ export function ParticipantCardsGrid({
                         <span className="truncate">
                           {participant.captainName || 'Sin capitán'}
                         </span>
+                        {edition.status === 'active' &&
+                          participant.captainConfirmed === false && (
+                            <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                              Prov.
+                            </span>
+                          )}
                         {participant.hitsCount > 0 && (
                           <>
                             <span className="shrink-0 text-zinc-600">·</span>

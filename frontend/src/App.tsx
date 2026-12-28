@@ -49,6 +49,7 @@ import {
 import { Navbar } from './components/Navbar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { KpiStrip } from './components/KpiStrip';
+import { CaptainConfirmBanner } from './components/CaptainConfirmBanner';
 import { DraftHubPanel } from './components/DraftHubPanel';
 import { ActionToolbar } from './components/ActionToolbar';
 import { PicksMatrixTable } from './components/PicksMatrixTable';
@@ -508,9 +509,14 @@ export default function App() {
   async function handleSaveCandidatePool(
     participantId: number,
     candidates: string[],
+    provisionalCaptain: string,
   ) {
     if (!editionDetail) return;
-    const updated = await api.updateCandidatePool(participantId, candidates);
+    const updated = await api.updateCandidatePool(
+      participantId,
+      candidates,
+      provisionalCaptain,
+    );
     setEditionDetail(updated);
     setEditions(await api.getEditions());
     const required =
@@ -522,10 +528,38 @@ export default function App() {
       candidates.length >= required
         ? `¡Lista completa (${candidates.length}/${required})!`
         : `Candidatos guardados (${candidates.length}/${required})`,
-      candidates.length >= required
-        ? 'Ya estás listo para el sorteo serpiente.'
-        : `Aún puedes completar los ${required - candidates.length} restantes antes del sorteo.`,
+      provisionalCaptain
+        ? `Capitán provisional: ${provisionalCaptain}. Podrás confirmarlo tras el sorteo.`
+        : candidates.length >= required
+          ? 'Ya estás listo para el sorteo serpiente.'
+          : `Aún puedes completar los ${required - candidates.length} restantes antes del sorteo.`,
     );
+  }
+
+  async function handleConfirmCaptain(
+    participantId: number,
+    captainSlot: number,
+  ) {
+    if (!editionDetail) return;
+    try {
+      const updated = await api.confirmCaptain(participantId, captainSlot);
+      setEditionDetail(updated);
+      setEditions(await api.getEditions());
+      const p = updated.participants.find((item) => item.id === participantId);
+      pushToast(
+        'success',
+        'Capitán definitivo confirmado',
+        p?.captainName
+          ? `${p.captainName} puntuará ×2 esta temporada.`
+          : 'Capitán actualizado.',
+      );
+    } catch (err) {
+      pushToast(
+        'error',
+        'No se pudo confirmar el capitán',
+        err instanceof Error ? err.message : 'Error inesperado.',
+      );
+    }
   }
 
   async function handleRunSnakeDraft(options?: RunSnakeDraftInput) {
@@ -956,6 +990,17 @@ export default function App() {
                   setDeleteTarget(participant)
                 }
               />
+
+              {/* Post-draft 1-tap final Captain selector for own team when still provisional */}
+              {editionDetail.status === 'active' &&
+                ownParticipant &&
+                ownParticipant.captainConfirmed === false &&
+                ownParticipant.hitsCount === 0 && (
+                  <CaptainConfirmBanner
+                    participant={ownParticipant}
+                    onConfirmCaptain={handleConfirmCaptain}
+                  />
+                )}
 
               {/* In 'draft' mode, DraftHubPanel is the single unified screen (no redundant toolbar or empty 88-cell matrix/cards) */}
               {editionDetail.status !== 'draft' && (

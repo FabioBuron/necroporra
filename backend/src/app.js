@@ -1150,12 +1150,22 @@ export function createApp({
         }
       }
 
+      const shouldConfirmCaptain =
+        body.captainSlot !== undefined && editionStatus === 'active';
       db.prepare(
         `UPDATE participants
          SET name = ?, draft_order = ?, captain_slot = ?, candidate_pool_json = ?,
+             captain_confirmed = CASE WHEN ? = 1 THEN 1 ELSE captain_confirmed END,
              updated_at = datetime('now')
          WHERE id = ?`
-      ).run(name, draftOrder, captainSlot, candidatePoolJson, participantId);
+      ).run(
+        name,
+        draftOrder,
+        captainSlot,
+        candidatePoolJson,
+        shouldConfirmCaptain ? 1 : 0,
+        participantId
+      );
 
       if (Array.isArray(body.picks)) {
         const bySlot = new Map(
@@ -1233,7 +1243,7 @@ export function createApp({
     const participantId = parseInteger(req.params.id, 'participant id');
     const existing = db
       .prepare(
-        `SELECT p.id, p.edition_year, p.name, e.status AS edition_status, e.rules_json
+        `SELECT p.id, p.edition_year, p.name, p.provisional_captain, e.status AS edition_status, e.rules_json
          FROM participants p
          JOIN editions e ON e.year = p.edition_year
          WHERE p.id = ?`
@@ -1261,7 +1271,7 @@ export function createApp({
       assertParticipantMatchesUser(req.user, existing.name);
     }
 
-    const { candidates } = req.body ?? {};
+    const { candidates, provisionalCaptain } = req.body ?? {};
     if (!Array.isArray(candidates)) {
       throw httpError(400, 'candidates debe ser un array de nombres');
     }
@@ -1293,11 +1303,92 @@ export function createApp({
       );
     }
 
+    let resolvedProvisionalCaptain = '';
+    if (provisionalCaptain !== undefined) {
+      const cleanedCap = String(provisionalCaptain ?? '').trim().replace(/\s+/g, ' ');
+      if (cleanedCap) {
+        validateMaxLength(cleanedCap, MAX_NAME_LENGTH, 'provisionalCaptain');
+        const capKey = normalizeIdentity(cleanedCap);
+        const matched = deduped.find((c) => normalizeIdentity(c) === capKey);
+        if (!matched) {
+          throw httpError(
+            400,
+            'El capitán provisional debe formar parte de tu lista de candidatos'
+          );
+        }
+        resolvedProvisionalCaptain = matched;
+      }
+    } else if (existing.provisional_captain) {
+      const existingKey = normalizeIdentity(existing.provisional_captain);
+      const stillInList = deduped.find((c) => normalizeIdentity(c) === existingKey);
+      resolvedProvisionalCaptain = stillInList ?? '';
+    }
+
     db.prepare(
       `UPDATE participants
-       SET candidate_pool_json = ?, updated_at = datetime('now')
+       SET candidate_pool_json = ?, provisional_captain = ?, updated_at = datetime('now')
        WHERE id = ?`
-    ).run(JSON.stringify(deduped), participantId);
+    ).run(JSON.stringify(deduped), resolvedProvisionalCaptain, participantId);
+
+    res.json({
+      participant: getParticipantById(db, participantId, req.user),
+      edition: getEditionDetail(db, year, req.user),
+    });
+  });
+
+  app.patch('/api/participants/:id/captain', requireAuth, (req, res) => {
+    const participantId = parseInteger(req.params.id, 'participant id');
+    const existing = db
+      .prepare(
+        `SELECT p.id, p.edition_year, p.name, e.status AS edition_status
+         FROM participants p
+         JOIN editions e ON e.year = p.edition_year
+         WHERE p.id = ?`
+      )
+      .get(participantId);
+    if (!existing) {
+      throw httpError(404, `Participant ${participantId} not found`);
+    }
+
+    const isAdmin = req.user.role === 'admin';
+    const editionStatus = String(existing.edition_status);
+    const year = Number(existing.edition_year);
+
+    if (!isAdmin) {
+      if (editionStatus !== 'active') {
+        throw httpError(
+          403,
+          'Solo puedes confirmar tu capitán definitivo cuando la edición esté en curso tras el sorteo'
+        );
+      }
+      assertParticipantMatchesUser(req.user, existing.name);
+      const scored = db
+        .prepare(
+          `SELECT 1 FROM picks
+           WHERE participant_id = ? AND (is_deceased = 1 OR points > 0)
+           LIMIT 1`
+        )
+        .get(participantId);
+      if (scored) {
+        throw httpError(
+          403,
+          'No puedes cambiar el capitán una vez que ya tienes aciertos puntuados'
+        );
+      }
+    } else if (editionStatus === 'finished') {
+      throw httpError(403, 'No se puede cambiar el capitán en una edición finalizada');
+    }
+
+    const slot = parseInteger(req.body?.captainSlot, 'captainSlot');
+    if (slot < 1 || slot > 8) {
+      throw httpError(400, 'captainSlot debe estar entre 1 y 8');
+    }
+
+    db.prepare(
+      `UPDATE participants
+       SET captain_slot = ?, captain_confirmed = 1, updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(slot, participantId);
 
     res.json({
       participant: getParticipantById(db, participantId, req.user),
@@ -1476,9 +1567,10 @@ export function createApp({
     });
 
     withTransaction(db, () => {
+      const participantById = new Map(edition.participants.map((p) => [Number(p.id), p]));
       const updateParticipant = db.prepare(
         `UPDATE participants
-         SET draft_order = ?, captain_slot = 1, updated_at = datetime('now')
+         SET draft_order = ?, captain_slot = ?, captain_confirmed = 0, updated_at = datetime('now')
          WHERE id = ? AND edition_year = ?`
       );
       const upsertPick = db.prepare(
@@ -1499,8 +1591,17 @@ export function createApp({
       );
 
       for (const entry of order) {
-        updateParticipant.run(entry.draftOrder, entry.participantId, year);
         const picks = assignedPicks.get(entry.participantId) ?? [];
+        const pObj = participantById.get(Number(entry.participantId));
+        const provKey = normalizeIdentity(pObj?.provisionalCaptain ?? '');
+        let initialCaptainSlot = 1;
+        if (provKey) {
+          const matchedIdx = picks.findIndex((name) => normalizeIdentity(name) === provKey);
+          if (matchedIdx !== -1) {
+            initialCaptainSlot = matchedIdx + 1;
+          }
+        }
+        updateParticipant.run(entry.draftOrder, initialCaptainSlot, entry.participantId, year);
         for (let slot = 1; slot <= 8; slot += 1) {
           upsertPick.run(entry.participantId, slot, picks[slot - 1] ?? '');
         }

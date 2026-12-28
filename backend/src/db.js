@@ -133,6 +133,18 @@ function migrateEditionsTable(db) {
   }
 }
 
+function migrateParticipantsTable(db) {
+  const columns = db.prepare('PRAGMA table_info(participants)').all();
+  if (columns.length === 0) return;
+  const names = new Set(columns.map((c) => c.name));
+  if (!names.has('provisional_captain')) {
+    db.exec("ALTER TABLE participants ADD COLUMN provisional_captain TEXT NOT NULL DEFAULT '';");
+  }
+  if (!names.has('captain_confirmed')) {
+    db.exec('ALTER TABLE participants ADD COLUMN captain_confirmed INTEGER NOT NULL DEFAULT 1;');
+  }
+}
+
 export function ensureSchema(db) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS editions (
@@ -151,6 +163,8 @@ export function ensureSchema(db) {
       draft_order INTEGER NOT NULL DEFAULT 1,
       captain_slot INTEGER NOT NULL DEFAULT 1 CHECK (captain_slot BETWEEN 1 AND 8),
       candidate_pool_json TEXT NOT NULL DEFAULT '[]',
+      provisional_captain TEXT NOT NULL DEFAULT '',
+      captain_confirmed INTEGER NOT NULL DEFAULT 1 CHECK (captain_confirmed IN (0, 1)),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       UNIQUE (edition_year, name),
@@ -209,6 +223,7 @@ export function ensureSchema(db) {
   `);
 
   migrateEditionsTable(db);
+  migrateParticipantsTable(db);
 }
 
 function seedAuthDefaults(db) {
@@ -559,9 +574,10 @@ export function buildParticipant(row, pickRows, options = {}) {
     ? parsedPool.map((item) => String(item))
     : [];
   const candidatePoolCount = fullCandidatePool.length;
-  const candidatePool = canViewCandidatePool(editionStatus, row.name, viewerUser)
-    ? fullCandidatePool
-    : [];
+  const canViewPool = canViewCandidatePool(editionStatus, row.name, viewerUser);
+  const candidatePool = canViewPool ? fullCandidatePool : [];
+  const provisionalCaptain = canViewPool ? String(row.provisional_captain ?? '') : '';
+  const captainConfirmed = row.captain_confirmed === undefined ? true : Boolean(row.captain_confirmed);
 
   return {
     id: Number(row.id),
@@ -577,6 +593,8 @@ export function buildParticipant(row, pickRows, options = {}) {
     nationalCount,
     candidatePool,
     candidatePoolCount,
+    provisionalCaptain,
+    captainConfirmed,
   };
 }
 
@@ -603,7 +621,8 @@ export function getParticipantById(db, participantId, viewerUser = null) {
   const row = db
     .prepare(
       `SELECT p.id, p.edition_year, p.name, p.draft_order, p.captain_slot,
-              p.candidate_pool_json, e.status AS edition_status
+              p.candidate_pool_json, p.provisional_captain, p.captain_confirmed,
+              e.status AS edition_status
        FROM participants p
        JOIN editions e ON e.year = p.edition_year
        WHERE p.id = ?`
@@ -650,7 +669,8 @@ export function getEditionDetail(db, year, viewerUser = null) {
 
   const participantRows = db
     .prepare(
-      `SELECT id, edition_year, name, draft_order, captain_slot, candidate_pool_json
+      `SELECT id, edition_year, name, draft_order, captain_slot,
+              candidate_pool_json, provisional_captain, captain_confirmed
        FROM participants
        WHERE edition_year = ?
        ORDER BY draft_order ASC, id ASC`

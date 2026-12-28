@@ -5,6 +5,7 @@ import {
   ArrowUp,
   CheckCircle2,
   ClipboardPaste,
+  Crown,
   Plus,
   Sparkles,
   Trash2,
@@ -19,7 +20,11 @@ interface CandidatePoolModalProps {
   participant: Participant;
   isOwn: boolean;
   onClose: () => void;
-  onSave: (participantId: number, candidates: string[]) => Promise<void>;
+  onSave: (
+    participantId: number,
+    candidates: string[],
+    provisionalCaptain: string,
+  ) => Promise<void>;
 }
 
 function stripLeadingMarker(line: string): string {
@@ -44,6 +49,9 @@ export function CandidatePoolModal({
       .map((c) => c.trim())
       .filter(Boolean)
       .slice(0, required),
+  );
+  const [provisionalCaptain, setProvisionalCaptain] = useState<string>(() =>
+    (participant.provisionalCaptain ?? '').trim(),
   );
   const [newInput, setNewInput] = useState('');
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -115,8 +123,20 @@ export function CandidatePoolModal({
   }
 
   function removeCandidate(index: number) {
+    const removed = candidates[index];
     setCandidates((prev) => prev.filter((_, idx) => idx !== index));
+    if (removed && normalizeText(removed) === normalizeText(provisionalCaptain)) {
+      setProvisionalCaptain('');
+    }
     setInlineNotice(null);
+  }
+
+  function toggleProvisionalCaptain(candidate: string) {
+    if (normalizeText(provisionalCaptain) === normalizeText(candidate)) {
+      setProvisionalCaptain('');
+    } else {
+      setProvisionalCaptain(candidate);
+    }
   }
 
   function handleLoadPastedList() {
@@ -147,6 +167,12 @@ export function CandidatePoolModal({
     }
 
     setCandidates(deduped);
+    if (
+      provisionalCaptain &&
+      !deduped.some((c) => normalizeText(c) === normalizeText(provisionalCaptain))
+    ) {
+      setProvisionalCaptain('');
+    }
     setPasteOpen(false);
     setPasteText('');
     setError(null);
@@ -170,7 +196,10 @@ export function CandidatePoolModal({
     setError(null);
     setSaving(true);
     try {
-      await onSave(participant.id, candidates);
+      const validProvisional = candidates.find(
+        (c) => normalizeText(c) === normalizeText(provisionalCaptain),
+      ) ?? '';
+      await onSave(participant.id, candidates, validProvisional);
       onClose();
     } catch (err) {
       setError(
@@ -289,6 +318,34 @@ export function CandidatePoolModal({
           </div>
         )}
 
+        {/* Provisional Captain Hint */}
+        <div className="flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-[#0e1017] px-3.5 py-2.5 text-[11px] leading-relaxed text-zinc-400">
+          <Crown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#e5b869]" />
+          <div>
+            {provisionalCaptain &&
+            candidates.some(
+              (c) => normalizeText(c) === normalizeText(provisionalCaptain),
+            ) ? (
+              <span>
+                Capitán provisional:{' '}
+                <strong className="font-semibold text-[#f3d497]">
+                  {provisionalCaptain}
+                </strong>
+                . Si te toca en el sorteo empezará como capitán y luego podrás
+                elegir tu capitán definitivo entre tus {picksCount} picks.
+              </span>
+            ) : (
+              <span>
+                Opcional: toca <strong className="text-zinc-200">👑</strong> en
+                cualquier candidato para marcarlo como{' '}
+                <strong className="text-zinc-200">capitán provisional</strong>.
+                Tras el sorteo elegirás tu capitán definitivo entre tus{' '}
+                {picksCount} picks.
+              </span>
+            )}
+          </div>
+        </div>
+
         {/* Quick Add Input + Paste Toggle */}
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -332,6 +389,7 @@ export function CandidatePoolModal({
                 type="button"
                 onClick={() => {
                   setCandidates([]);
+                  setProvisionalCaptain('');
                   setInlineNotice(null);
                 }}
                 className="inline-flex items-center gap-1 text-[11px] text-zinc-500 transition hover:text-rose-300"
@@ -397,6 +455,9 @@ export function CandidatePoolModal({
               const rank = idx + 1;
               const isPrimaryZone = rank <= picksCount;
               const isDup = duplicateKeys.has(normalizeText(candidate));
+              const isProvisionalCap =
+                Boolean(provisionalCaptain) &&
+                normalizeText(provisionalCaptain) === normalizeText(candidate);
 
               return (
                 <li
@@ -404,9 +465,11 @@ export function CandidatePoolModal({
                   className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 transition ${
                     isDup
                       ? 'border-rose-500/45 bg-rose-500/10'
-                      : isPrimaryZone
-                        ? 'border-[#e5b869]/20 bg-[#151722]'
-                        : 'border-white/[0.07] bg-[#0e1017]'
+                      : isProvisionalCap
+                        ? 'border-[#e5b869]/45 bg-[#e5b869]/[0.08]'
+                        : isPrimaryZone
+                          ? 'border-[#e5b869]/20 bg-[#151722]'
+                          : 'border-white/[0.07] bg-[#0e1017]'
                   }`}
                 >
                   <span
@@ -422,8 +485,15 @@ export function CandidatePoolModal({
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-zinc-100">
-                      {candidate}
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-sm font-medium text-zinc-100">
+                        {candidate}
+                      </span>
+                      {isProvisionalCap && (
+                        <span className="shrink-0 rounded-full bg-[#e5b869]/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#f3d497]">
+                          Cap. prov.
+                        </span>
+                      )}
                     </div>
                     {isDup && (
                       <div className="text-[10px] font-medium text-rose-300">
@@ -432,8 +502,29 @@ export function CandidatePoolModal({
                     )}
                   </div>
 
-                  {/* Touch-friendly reorder & remove controls */}
+                  {/* Touch-friendly captain, reorder & remove controls */}
                   <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => toggleProvisionalCaptain(candidate)}
+                      title={
+                        isProvisionalCap
+                          ? 'Quitar capitán provisional'
+                          : 'Marcar como capitán provisional'
+                      }
+                      aria-label={
+                        isProvisionalCap
+                          ? `Quitar ${candidate} como capitán provisional`
+                          : `Marcar ${candidate} como capitán provisional`
+                      }
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg border transition active:scale-95 sm:h-8 sm:w-8 ${
+                        isProvisionalCap
+                          ? 'border-[#e5b869]/60 bg-[#e5b869]/20 text-[#e5b869]'
+                          : 'border-white/[0.08] bg-[#0a0a0d] text-zinc-500 hover:border-[#e5b869]/40 hover:text-[#f3d497]'
+                      }`}
+                    >
+                      <Crown className="h-3.5 w-3.5" />
+                    </button>
                     <button
                       type="button"
                       disabled={idx === 0}

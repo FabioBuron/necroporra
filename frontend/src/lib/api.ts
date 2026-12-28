@@ -661,13 +661,34 @@ export class NecroporraApiClient {
   async updateCandidatePool(
     participantId: number,
     candidates: string[],
+    provisionalCaptain?: string,
   ): Promise<EditionDetail> {
     this.requireLiveBackend();
     const res = await this.request<
       EditionDetail | { edition: EditionDetail; participant?: Participant }
     >(`/api/participants/${participantId}/candidates`, {
       method: 'PUT',
-      body: JSON.stringify({ candidates }),
+      body: JSON.stringify({
+        candidates,
+        ...(provisionalCaptain !== undefined ? { provisionalCaptain } : {}),
+      }),
+    });
+    if ('edition' in res && res.edition) {
+      return res.edition;
+    }
+    return res as EditionDetail;
+  }
+
+  async confirmCaptain(
+    participantId: number,
+    captainSlot: number,
+  ): Promise<EditionDetail> {
+    this.requireLiveBackend();
+    const res = await this.request<
+      EditionDetail | { edition: EditionDetail; participant?: Participant }
+    >(`/api/participants/${participantId}/captain`, {
+      method: 'PATCH',
+      body: JSON.stringify({ captainSlot }),
     });
     if ('edition' in res && res.edition) {
       return res.edition;

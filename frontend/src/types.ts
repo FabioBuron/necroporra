@@ -89,6 +89,8 @@ export interface Participant {
   nationalCount: number;
   candidatePool: string[];
   candidatePoolCount: number;
+  provisionalCaptain?: string;
+  captainConfirmed?: boolean;
 }
 
 export interface StandingEntry {

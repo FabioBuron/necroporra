@@ -770,4 +770,122 @@ describe('Pre-Draft & Snake Draft Engine', () => {
       );
     }
   });
+
+  it('supports provisional captain during 15-candidate phase and final captain confirmation among the 8 drafted picks', async () => {
+    const adminToken = await loginAsAdmin(ctx);
+
+    const createRes = await ctx.req('/api/editions', {
+      method: 'POST',
+      headers: bearer(adminToken),
+      body: JSON.stringify({ year: 2028, status: 'draft' }),
+    });
+    assert.equal(createRes.status, 201);
+
+    const p1 = (
+      await (
+        await ctx.req('/api/editions/2028/participants', {
+          method: 'POST',
+          headers: bearer(adminToken),
+          body: JSON.stringify({ name: 'Fabio' }),
+        })
+      ).json()
+    ).participant;
+    const p2 = (
+      await (
+        await ctx.req('/api/editions/2028/participants', {
+          method: 'POST',
+          headers: bearer(adminToken),
+          body: JSON.stringify({ name: 'Alba' }),
+        })
+      ).json()
+    ).participant;
+
+    // Register Fabio as participant
+    const fabioToken = await registerParticipant(ctx, {
+      username: 'fabio_cap2028',
+      participantName: 'Fabio',
+    });
+
+    // Reject provisional captain not in candidate pool
+    const badProv = await ctx.req(`/api/participants/${p1.id}/candidates`, {
+      method: 'PUT',
+      headers: bearer(fabioToken),
+      body: JSON.stringify({
+        candidates: makeCandidates('FabioCand', 15),
+        provisionalCaptain: 'No Existe',
+      }),
+    });
+    assert.equal(badProv.status, 400);
+
+    // Fabio chooses candidate #3 as provisional captain
+    const fabioList = makeCandidates('FabioCand', 15);
+    const saveP1 = await ctx.req(`/api/participants/${p1.id}/candidates`, {
+      method: 'PUT',
+      headers: bearer(fabioToken),
+      body: JSON.stringify({
+        candidates: fabioList,
+        provisionalCaptain: fabioList[2], // #3
+      }),
+    });
+    assert.equal(saveP1.status, 200);
+    const saveP1Body = await saveP1.json();
+    assert.equal(saveP1Body.participant.provisionalCaptain, fabioList[2]);
+
+    // Public view masks provisionalCaptain during draft
+    const pubDraft = await (await ctx.req('/api/editions/2028')).json();
+    const pubFabio = pubDraft.participants.find((p) => p.id === p1.id);
+    assert.equal(pubFabio.provisionalCaptain, '');
+
+    // Alba chooses Fabio's #1 as her provisional captain (will be stolen by Fabio!)
+    const albaList = [fabioList[0], ...makeCandidates('AlbaCand', 14)];
+    const saveP2 = await ctx.req(`/api/participants/${p2.id}/candidates`, {
+      method: 'PUT',
+      headers: bearer(adminToken),
+      body: JSON.stringify({
+        candidates: albaList,
+        provisionalCaptain: fabioList[0],
+      }),
+    });
+    assert.equal(saveP2.status, 200);
+
+    // Run draft with custom order [Fabio, Alba]: Fabio gets FabioCand 1..8 (so FabioCand 3 is his slot 3!),
+    // Alba misses FabioCand 1 (taken by Fabio) so her provisional captain falls back to slot 1!
+    const runRes = await ctx.req('/api/editions/2028/run-draft', {
+      method: 'POST',
+      headers: bearer(adminToken),
+      body: JSON.stringify({ customOrderIds: [p1.id, p2.id] }),
+    });
+    assert.equal(runRes.status, 200);
+    const { edition } = await runRes.json();
+
+    const draftedFabio = edition.participants.find((p) => p.id === p1.id);
+    const draftedAlba = edition.participants.find((p) => p.id === p2.id);
+
+    assert.equal(draftedFabio.captainSlot, 3);
+    assert.equal(draftedFabio.captainName, fabioList[2]);
+    assert.equal(draftedFabio.captainConfirmed, false);
+
+    assert.equal(draftedAlba.captainSlot, 1);
+    assert.equal(draftedAlba.captainName, 'AlbaCand 1');
+    assert.equal(draftedAlba.captainConfirmed, false);
+
+    // Fabio confirms his final captain among his 8 picks (switches to slot 5!)
+    const confirmRes = await ctx.req(`/api/participants/${p1.id}/captain`, {
+      method: 'PATCH',
+      headers: bearer(fabioToken),
+      body: JSON.stringify({ captainSlot: 5 }),
+    });
+    assert.equal(confirmRes.status, 200);
+    const confirmBody = await confirmRes.json();
+    assert.equal(confirmBody.participant.captainSlot, 5);
+    assert.equal(confirmBody.participant.captainConfirmed, true);
+
+    // Fabio cannot confirm Alba's captain (403)
+    const stealConfirm = await ctx.req(`/api/participants/${p2.id}/captain`, {
+      method: 'PATCH',
+      headers: bearer(fabioToken),
+      body: JSON.stringify({ captainSlot: 2 }),
+    });
+    assert.equal(stealConfirm.status, 403);
+  });
 });
