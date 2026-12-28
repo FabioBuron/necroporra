@@ -38,32 +38,32 @@ export function PicksMatrixTable({
 
   if (participants.length === 0) {
     return (
-      <div className="rounded-2xl border border-white/[0.08] bg-[#111218] px-6 py-14 text-center">
+      <div className="rounded-2xl border border-white/[0.06] bg-[#111216] px-6 py-14 text-center">
         <p className="font-display text-lg text-zinc-200">
           No hay participantes que coincidan con el filtro
         </p>
         <p className="mt-1 text-sm text-zinc-500">
-          Prueba limpiando la búsqueda o añade el primer jugador a esta edición.
+          Prueba limpiando la búsqueda o añade un nuevo jugador a esta edición.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111218] shadow-editorial">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-[#111216]">
       {/* Subtle table caption bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#14161f] px-4 py-2.5 text-xs text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#14151b] px-4 py-2.5 text-xs text-zinc-400">
         <div className="flex items-center gap-2">
-          <span className="font-semibold uppercase tracking-[0.14em] text-zinc-300">
+          <span className="font-medium uppercase tracking-[0.14em] text-zinc-300">
             Cuadro de Picks
           </span>
           <span className="hidden text-zinc-600 sm:inline">·</span>
           <span className="hidden text-zinc-500 sm:inline">
             {admin
-              ? 'Pulsa cualquier casilla para registrar un fallecimiento o editar el pick'
+              ? 'Pulsa cualquier casilla para registrar un fallecimiento o editar'
               : currentUser
-                ? 'Pulsa cualquier casilla para ver el detalle o editar tus propios picks'
-                : 'Pulsa cualquier casilla para consultar el detalle del pick'}
+                ? 'Pulsa cualquier casilla para ver detalle o editar tus picks'
+                : 'Pulsa cualquier casilla para consultar el detalle'}
           </span>
         </div>
         <div className="flex items-center gap-3 text-[11px]">
@@ -71,7 +71,7 @@ export function PicksMatrixTable({
             <Crown className="h-3 w-3" /> Capitán ×2
           </span>
           <span className="inline-flex items-center gap-1 text-rose-400">
-            <Skull className="h-3 w-3" /> Acierto confirmado
+            <Skull className="h-3 w-3" /> Acierto
           </span>
         </div>
       </div>
@@ -83,54 +83,54 @@ export function PicksMatrixTable({
               {/* Sticky Left: Participante */}
               <th
                 scope="col"
-                className="sticky left-0 z-20 min-w-[168px] border-b border-r border-white/[0.08] bg-[#14161f] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-300 sticky-left-shadow"
+                className="sticky left-0 z-20 min-w-[168px] border-b border-r border-white/[0.06] bg-[#14151b] px-4 py-3 text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400 sticky-left-shadow"
               >
                 Participante
               </th>
 
-              {/* Capitán (Warm Champagne Gold Header) */}
+              {/* Capitán */}
               <th
                 scope="col"
-                className="min-w-[172px] border-b border-r border-[#e5b869]/20 bg-[#e5b869]/[0.09] px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f3d497]"
+                className="min-w-[172px] border-b border-r border-[#e5b869]/15 bg-[#e5b869]/[0.06] px-3 py-3 text-[11px] font-medium uppercase tracking-[0.14em] text-[#f3d497]"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5">
                     <Crown className="h-3.5 w-3.5 text-[#e5b869]" />
                     Capitán
                   </span>
-                  <span className="font-mono text-[10px] text-[#e5b869]/75">
-                    Pts ×2
+                  <span className="font-mono text-[10px] text-[#e5b869]/70">
+                    ×2
                   </span>
                 </div>
               </th>
 
-              {/* 1 pick .. 8 pick (Muted Cyan/Slate Header echoing spreadsheet) */}
+              {/* 1 pick .. 8 pick */}
               {slots.map((slot) => (
                 <th
                   key={slot}
                   scope="col"
-                  className="min-w-[152px] border-b border-r border-white/[0.06] bg-cyan-500/[0.05] px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-200/80"
+                  className="min-w-[148px] border-b border-r border-white/[0.06] bg-[#14151b] px-3 py-3 text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-400"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span>{slot} pick</span>
-                    <span className="font-mono text-[10px] text-cyan-200/45">
+                    <span>Pick {slot}</span>
+                    <span className="font-mono text-[10px] text-zinc-600">
                       Pts
                     </span>
                   </div>
                 </th>
               ))}
 
-              {/* Sticky Right: Total (Soft Lavender/Gold echoing spreadsheet) */}
+              {/* Sticky Right: Total */}
               <th
                 scope="col"
-                className="sticky right-0 z-20 min-w-[84px] border-b border-l border-violet-400/20 bg-[#181624] px-3.5 py-3 text-right text-[11px] font-semibold uppercase tracking-[0.14em] text-violet-200 sticky-right-shadow"
+                className="sticky right-0 z-20 min-w-[82px] border-b border-l border-white/[0.06] bg-[#14151b] px-3.5 py-3 text-right text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-300 sticky-right-shadow"
               >
                 Total
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-white/[0.05]">
+          <tbody>
             {participants.map((participant) => {
               const isHighlighted = highlightedParticipantId === participant.id;
               const isOwn = isOwnParticipant(currentUser, participant);
@@ -153,18 +153,16 @@ export function PicksMatrixTable({
                 <tr
                   key={participant.id}
                   id={`participant-row-${participant.id}`}
-                  className={`group transition-colors hover:bg-white/[0.025] ${
+                  className={`group transition-colors hover:bg-white/[0.02] ${
                     isHighlighted
-                      ? 'row-flash-highlight bg-[#e5b869]/[0.06]'
-                      : isOwn &&
-                          (edition.status === 'active' ||
-                            edition.status === 'draft')
-                        ? 'bg-[#e5b869]/[0.025]'
+                      ? 'row-flash-highlight bg-[#e5b869]/[0.05]'
+                      : isOwn && edition.status !== 'finished'
+                        ? 'bg-[#e5b869]/[0.02]'
                         : ''
                   }`}
                 >
                   {/* Sticky Left: Participante */}
-                  <td className="sticky left-0 z-10 border-b border-r border-white/[0.06] bg-[#111218] px-3.5 py-2.5 group-hover:bg-[#151720] sticky-left-shadow">
+                  <td className="sticky left-0 z-10 border-b border-r border-white/[0.06] bg-[#111216] px-3.5 py-2.5 group-hover:bg-[#15161c] sticky-left-shadow">
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
@@ -172,7 +170,7 @@ export function PicksMatrixTable({
                             {String(participant.draftOrder).padStart(2, '0')}
                           </span>
                           <span
-                            className={`truncate text-sm font-semibold ${
+                            className={`truncate text-sm font-medium ${
                               nameMatches
                                 ? 'text-[#f3d497] underline decoration-[#e5b869]/60 underline-offset-4'
                                 : 'text-zinc-100'
@@ -180,23 +178,21 @@ export function PicksMatrixTable({
                           >
                             {participant.name}
                           </span>
-                          {isOwn &&
-                            (edition.status === 'active' ||
-                              edition.status === 'draft') && (
-                            <span className="shrink-0 rounded-full border border-[#e5b869]/45 bg-[#e5b869]/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#f3d497]">
-                              Tu equipo
+                          {isOwn && edition.status !== 'finished' && (
+                            <span className="shrink-0 rounded-full bg-[#e5b869]/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[#f3d497]">
+                              Tú
                             </span>
                           )}
                         </div>
                         {participant.nationalCount > 0 && (
-                          <span className="ml-6 mt-0.5 inline-block text-[10px] text-zinc-500">
-                            Cupos ES: {participant.nationalCount}/3
+                          <span className="ml-6 mt-0.5 inline-block font-mono text-[10px] text-zinc-600">
+                            ES {participant.nationalCount}/3
                           </span>
                         )}
                       </div>
 
                       {(allowEdit || allowDelete) && (
-                        <div className="flex shrink-0 items-center gap-0.5 opacity-70 transition group-hover:opacity-100">
+                        <div className="flex shrink-0 items-center gap-0.5 opacity-60 transition group-hover:opacity-100">
                           {allowEdit && (
                             <button
                               type="button"
@@ -224,10 +220,10 @@ export function PicksMatrixTable({
 
                   {/* Capitán cell */}
                   <td
-                    className={`border-b border-r border-[#e5b869]/15 px-2.5 py-2 ${
+                    className={`border-b border-r border-[#e5b869]/12 px-2.5 py-2 ${
                       participant.captainPoints > 0
-                        ? 'bg-[#e5b869]/[0.11]'
-                        : 'bg-[#e5b869]/[0.04]'
+                        ? 'bg-[#e5b869]/[0.09]'
+                        : 'bg-[#e5b869]/[0.025]'
                     }`}
                   >
                     <button
@@ -238,18 +234,18 @@ export function PicksMatrixTable({
                       disabled={!captainPick}
                       className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition ${
                         captainMatches
-                          ? 'bg-[#e5b869]/20 ring-1 ring-[#e5b869]/70'
-                          : 'hover:bg-[#e5b869]/12'
+                          ? 'bg-[#e5b869]/20 ring-1 ring-[#e5b869]/60'
+                          : 'hover:bg-[#e5b869]/10'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <Crown className="h-3 w-3 shrink-0 text-[#e5b869]" />
                           <span
-                            className={`truncate text-xs font-semibold ${
+                            className={`truncate text-xs font-medium ${
                               participant.captainPoints > 0
                                 ? 'text-[#f3d497]'
-                                : 'text-[#e5b869]/90'
+                                : 'text-[#e5b869]/85'
                             }`}
                           >
                             {participant.captainName || '—'}
@@ -259,7 +255,7 @@ export function PicksMatrixTable({
                       <span
                         className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
                           participant.captainPoints > 0
-                            ? 'bg-[#e5b869]/25 text-[#f3d497]'
+                            ? 'bg-[#e5b869]/20 text-[#f3d497]'
                             : 'text-zinc-600'
                         }`}
                       >
@@ -313,12 +309,12 @@ export function PicksMatrixTable({
                           }
                           className={`group/cell flex w-full items-center justify-between gap-1.5 rounded-lg border px-2 py-1.5 text-left transition ${
                             isSearchHit
-                              ? 'border-[#e5b869]/70 bg-[#e5b869]/15 text-[#f3d497] shadow-gold'
+                              ? 'border-[#e5b869]/60 bg-[#e5b869]/12 text-[#f3d497]'
                               : isScored
-                                ? 'border-rose-500/35 bg-rose-500/[0.11] text-rose-100 hover:border-rose-400/60 hover:bg-rose-500/[0.17]'
+                                ? 'border-rose-500/30 bg-rose-500/[0.09] text-rose-100 hover:border-rose-400/55 hover:bg-rose-500/[0.14]'
                                 : isEmpty
-                                  ? 'border-transparent text-zinc-600 hover:border-white/10 hover:bg-white/[0.04] hover:text-zinc-400'
-                                  : 'border-transparent text-zinc-200 hover:border-white/12 hover:bg-white/[0.045]'
+                                  ? 'border-transparent text-zinc-600 hover:border-white/10 hover:bg-white/[0.03] hover:text-zinc-400'
+                                  : 'border-transparent text-zinc-200 hover:border-white/10 hover:bg-white/[0.04]'
                           }`}
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -338,13 +334,13 @@ export function PicksMatrixTable({
                             </span>
                             {isCaptain && !isEmpty && (
                               <Crown
-                                className="h-3 w-3 shrink-0 text-[#e5b869]/85"
+                                className="h-3 w-3 shrink-0 text-[#e5b869]/80"
                                 aria-label="Capitán"
                               />
                             )}
                             {pick.sourceUrl && (
                               <Newspaper
-                                className="h-3 w-3 shrink-0 text-zinc-400"
+                                className="h-3 w-3 shrink-0 text-zinc-500"
                                 aria-label="Con fuente de prensa"
                               />
                             )}
@@ -353,7 +349,7 @@ export function PicksMatrixTable({
                           <span
                             className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
                               isScored
-                                ? 'bg-rose-500/25 font-semibold text-rose-200'
+                                ? 'bg-rose-500/20 font-semibold text-rose-200'
                                 : 'text-zinc-600 group-hover/cell:text-zinc-400'
                             }`}
                           >
@@ -365,12 +361,12 @@ export function PicksMatrixTable({
                   })}
 
                   {/* Sticky Right: Total */}
-                  <td className="sticky right-0 z-10 border-b border-l border-violet-400/15 bg-[#151420] px-3.5 py-2.5 text-right group-hover:bg-[#1a1829] sticky-right-shadow">
+                  <td className="sticky right-0 z-10 border-b border-l border-white/[0.06] bg-[#111216] px-3.5 py-2.5 text-right group-hover:bg-[#15161c] sticky-right-shadow">
                     <span
-                      className={`inline-flex min-w-[2.5rem] items-center justify-center rounded-md px-2 py-0.5 font-mono text-sm font-bold tabular-nums ${
+                      className={`inline-flex min-w-[2.4rem] items-center justify-center rounded-md px-2 py-0.5 font-mono text-sm font-semibold tabular-nums ${
                         participant.totalPoints > 0
-                          ? 'bg-gradient-to-r from-[#e5b869]/20 to-violet-400/20 text-[#f3d497] ring-1 ring-[#e5b869]/30'
-                          : 'text-zinc-500'
+                          ? 'bg-[#e5b869]/12 text-[#f3d497]'
+                          : 'text-zinc-600'
                       }`}
                     >
                       {formatPoints(participant.totalPoints)}

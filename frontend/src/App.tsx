@@ -801,7 +801,7 @@ export default function App() {
         onOpenAdminUsers={() => setAdminUsersModalOpen(true)}
       />
 
-      <main className="mx-auto w-full max-w-[1640px] flex-1 px-3.5 pb-24 pt-4 sm:px-6 sm:pt-6 md:pb-16 lg:px-8">
+      <main className="mx-auto w-full max-w-[1640px] flex-1 px-4 pb-24 pt-3.5 sm:px-6 sm:pt-6 md:pb-16 lg:px-8">
         {/* Pending External ?api= Confirmation Banner */}
         {pendingApiUrl && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/35 bg-gradient-to-r from-amber-500/15 via-amber-500/[0.08] to-[#111218] px-4 py-3 text-xs text-amber-100 sm:mb-5">
@@ -890,7 +890,7 @@ export default function App() {
             <div
               className={
                 effectiveMobileTab === 'picks'
-                  ? 'space-y-5 md:space-y-6'
+                  ? 'space-y-4 md:space-y-6'
                   : 'hidden md:block md:space-y-6'
               }
             >
@@ -899,9 +899,10 @@ export default function App() {
                 edition={editionDetail}
                 canManageEdition={canManageEditions(currentUser)}
                 onToggleStatus={handleToggleEditionStatus}
+                onSelectLeader={() => setMobileTab('standings')}
               />
 
-              {/* Draft Hub (full hub in 'draft', compact Acta/Reopen bar in 'active') */}
+              {/* Draft Hub (unified screen in 'draft', compact Acta/Reopen bar in 'active') */}
               <DraftHubPanel
                 edition={editionDetail}
                 currentUser={currentUser}
@@ -926,105 +927,125 @@ export default function App() {
                 onRunDraft={handleRunSnakeDraft}
                 onReopenDraft={handleReopenDraft}
                 onOpenDraftResults={() => setDraftResultsOpen(true)}
-              />
-
-              {/* Toolbar */}
-              <ActionToolbar
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                matchSummary={matchSummary}
-                filterMode={filterMode}
-                onFilterChange={setFilterMode}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                onAddParticipant={() =>
+                onEditParticipant={(participant) =>
                   setParticipantModalState({
                     open: true,
-                    participant: null,
-                    lockedName: null,
+                    participant,
+                    lockedName: userIsAdmin
+                      ? null
+                      : currentUser?.participantName ?? participant.name,
                   })
                 }
-                onSelfEnroll={() =>
-                  setParticipantModalState({
-                    open: true,
-                    participant: null,
-                    lockedName: currentUser?.participantName ?? null,
-                  })
+                onDeleteParticipant={(participant) =>
+                  setDeleteTarget(participant)
                 }
-                onOpenAuth={() => setAuthModalOpen(true)}
-                onOpenSnakeDraft={() => setDraftModalOpen(true)}
-                onExportCsv={() => {
-                  exportEditionToCsv(editionDetail);
-                  pushToast(
-                    'success',
-                    `CSV ${editionDetail.year} exportado`,
-                    'Compatible con Excel y Google Sheets.',
-                  );
-                }}
-                onEditOwnCandidates={
-                  canEditOwnDraftPool && ownParticipant
-                    ? () => setCandidatePoolTarget(ownParticipant)
-                    : undefined
-                }
-                ownCandidatesLabel={ownCandidatesCtaLabel}
-                canDraft={editionDetail.participants.length >= 2}
-                isAuthenticated={userIsAuthenticated}
-                canAddParticipant={canAddAnyParticipant(currentUser)}
-                canSelfEnroll={canSelfEnroll(currentUser, editionDetail)}
               />
 
-              {/* Section 1: Main Picks Matrix (Table or Cards) */}
-              {viewMode === 'table' ? (
-                <PicksMatrixTable
-                  edition={editionDetail}
-                  participants={filteredParticipants}
-                  picksCount={editionDetail.rules.picksCount || 8}
-                  searchQuery={searchQuery}
-                  highlightedParticipantId={highlightedParticipantId}
-                  currentUser={currentUser}
-                  onClickPick={(participant, pick) =>
-                    setScoringTarget({ participant, pick })
-                  }
-                  onEditParticipant={(participant) =>
-                    setParticipantModalState({
-                      open: true,
-                      participant,
-                      lockedName: userIsAdmin
-                        ? null
-                        : currentUser?.participantName ?? participant.name,
-                    })
-                  }
-                  onDeleteParticipant={(participant) =>
-                    setDeleteTarget(participant)
-                  }
-                />
-              ) : (
-                <ParticipantCardsGrid
-                  edition={editionDetail}
-                  participants={filteredParticipants}
-                  standings={editionDetail.standings}
-                  searchQuery={searchQuery}
-                  highlightedParticipantId={highlightedParticipantId}
-                  currentUser={currentUser}
-                  onClickPick={(participant, pick) =>
-                    setScoringTarget({ participant, pick })
-                  }
-                  onEditParticipant={(participant) =>
-                    setParticipantModalState({
-                      open: true,
-                      participant,
-                      lockedName: userIsAdmin
-                        ? null
-                        : currentUser?.participantName ?? participant.name,
-                    })
-                  }
-                  onEditCandidates={(participant) =>
-                    setCandidatePoolTarget(participant)
-                  }
-                  onDeleteParticipant={(participant) =>
-                    setDeleteTarget(participant)
-                  }
-                />
+              {/* In 'draft' mode, DraftHubPanel is the single unified screen (no redundant toolbar or empty 88-cell matrix/cards) */}
+              {editionDetail.status !== 'draft' && (
+                <>
+                  {/* Toolbar */}
+                  <ActionToolbar
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    matchSummary={matchSummary}
+                    filterMode={filterMode}
+                    onFilterChange={setFilterMode}
+                    viewMode={viewMode}
+                    onViewModeChange={setViewMode}
+                    onAddParticipant={() =>
+                      setParticipantModalState({
+                        open: true,
+                        participant: null,
+                        lockedName: null,
+                      })
+                    }
+                    onSelfEnroll={() =>
+                      setParticipantModalState({
+                        open: true,
+                        participant: null,
+                        lockedName: currentUser?.participantName ?? null,
+                      })
+                    }
+                    onOpenAuth={() => setAuthModalOpen(true)}
+                    onOpenSnakeDraft={() => setDraftModalOpen(true)}
+                    onExportCsv={() => {
+                      exportEditionToCsv(editionDetail);
+                      pushToast(
+                        'success',
+                        `CSV ${editionDetail.year} exportado`,
+                        'Compatible con Excel y Google Sheets.',
+                      );
+                    }}
+                    onEditOwnCandidates={
+                      canEditOwnDraftPool && ownParticipant
+                        ? () => setCandidatePoolTarget(ownParticipant)
+                        : undefined
+                    }
+                    ownCandidatesLabel={ownCandidatesCtaLabel}
+                    canDraft={editionDetail.participants.length >= 2}
+                    isAuthenticated={userIsAuthenticated}
+                    canAddParticipant={canAddAnyParticipant(currentUser)}
+                    canSelfEnroll={canSelfEnroll(currentUser, editionDetail)}
+                    canManageEdition={canManageEditions(currentUser)}
+                    editionStatus={editionDetail.status}
+                    onToggleEditionStatus={handleToggleEditionStatus}
+                  />
+
+                  {/* Section 1: Main Picks Matrix (Table or Progressive-Disclosure Cards) */}
+                  {viewMode === 'table' ? (
+                    <PicksMatrixTable
+                      edition={editionDetail}
+                      participants={filteredParticipants}
+                      picksCount={editionDetail.rules.picksCount || 8}
+                      searchQuery={searchQuery}
+                      highlightedParticipantId={highlightedParticipantId}
+                      currentUser={currentUser}
+                      onClickPick={(participant, pick) =>
+                        setScoringTarget({ participant, pick })
+                      }
+                      onEditParticipant={(participant) =>
+                        setParticipantModalState({
+                          open: true,
+                          participant,
+                          lockedName: userIsAdmin
+                            ? null
+                            : currentUser?.participantName ?? participant.name,
+                        })
+                      }
+                      onDeleteParticipant={(participant) =>
+                        setDeleteTarget(participant)
+                      }
+                    />
+                  ) : (
+                    <ParticipantCardsGrid
+                      edition={editionDetail}
+                      participants={filteredParticipants}
+                      standings={editionDetail.standings}
+                      searchQuery={searchQuery}
+                      highlightedParticipantId={highlightedParticipantId}
+                      currentUser={currentUser}
+                      onClickPick={(participant, pick) =>
+                        setScoringTarget({ participant, pick })
+                      }
+                      onEditParticipant={(participant) =>
+                        setParticipantModalState({
+                          open: true,
+                          participant,
+                          lockedName: userIsAdmin
+                            ? null
+                            : currentUser?.participantName ?? participant.name,
+                        })
+                      }
+                      onEditCandidates={(participant) =>
+                        setCandidatePoolTarget(participant)
+                      }
+                      onDeleteParticipant={(participant) =>
+                        setDeleteTarget(participant)
+                      }
+                    />
+                  )}
+                </>
               )}
             </div>
 
@@ -1047,7 +1068,7 @@ export default function App() {
       </main>
 
       {/* Subtle Editorial Footer (Desktop md+; mobile uses sleek bottom nav) */}
-      <footer className="mt-10 hidden border-t border-white/[0.06] bg-[#0a0a0d]/80 py-5 md:block">
+      <footer className="mt-10 hidden border-t border-white/[0.06] bg-[#09090c]/80 py-5 md:block">
         <div className="mx-auto flex max-w-[1640px] flex-wrap items-center justify-between gap-3 px-4 text-xs text-zinc-500 sm:px-6 lg:px-8">
           <p>
             <span className="font-display font-semibold tracking-wider text-zinc-300">

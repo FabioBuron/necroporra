@@ -1,9 +1,9 @@
 import {
+  Award,
   LayoutGrid,
   ListChecks,
   ScrollText,
   Trophy,
-  Award,
 } from 'lucide-react';
 import type { EditionStatus, MobileTab } from '../types';
 
@@ -37,7 +37,7 @@ export function MobileBottomNav({
     },
     {
       id: 'standings',
-      label: 'Clasificación',
+      label: 'Ranking',
       icon: Award,
     },
     {
@@ -55,7 +55,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Navegación principal móvil"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.09] bg-[#0d0e14]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-[#09090c]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
       <div className="grid grid-cols-4">
         {tabs.map((tab) => {
@@ -67,30 +67,27 @@ export function MobileBottomNav({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition active:scale-95 ${
+              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition active:scale-95 ${
                 isActive
                   ? 'text-[#f3d497]'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
               {isActive && (
-                <span className="absolute top-0 h-0.5 w-8 rounded-full bg-[#e5b869] shadow-gold" />
+                <span className="absolute top-0 h-[2px] w-7 rounded-full bg-[#e5b869]" />
               )}
-              <span className="relative">
+              <span className="relative flex items-center justify-center">
                 <Icon
-                  className={`h-5 w-5 ${
-                    isActive ? 'text-[#e5b869]' : 'text-zinc-400'
+                  className={`h-[19px] w-[19px] transition ${
+                    isActive ? 'text-[#e5b869]' : 'text-zinc-500'
                   }`}
-                  strokeWidth={isActive ? 2.2 : 1.8}
+                  strokeWidth={isActive ? 2.1 : 1.7}
                 />
                 {tab.badge && (
                   <span
                     aria-label="Faltan elecciones en el draft"
-                    className="absolute -right-1 -top-0.5 flex h-2.5 w-2.5"
-                  >
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full border border-[#0d0e14] bg-amber-400" />
-                  </span>
+                    className="absolute -right-1.5 -top-0.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-[#09090c]"
+                  />
                 )}
               </span>
               <span className="truncate leading-none">{tab.label}</span>

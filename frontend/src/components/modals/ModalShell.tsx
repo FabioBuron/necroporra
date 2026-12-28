@@ -41,16 +41,16 @@ export function ModalShell({
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-white/[0.11] bg-[#111218] shadow-editorial sm:max-h-[90vh] sm:rounded-2xl sm:border ${maxWidthClass}`}
+        className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl border-t border-white/[0.09] bg-[#111216] shadow-editorial sm:max-h-[90vh] sm:rounded-2xl sm:border ${maxWidthClass}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile Drag Handle */}
-        <div className="flex justify-center bg-[#151722] pb-0.5 pt-2.5 sm:hidden">
-          <div className="h-1 w-10 rounded-full bg-white/20" />
+        <div className="flex justify-center bg-[#14151b] pb-0.5 pt-2.5 sm:hidden">
+          <div className="h-1 w-10 rounded-full bg-white/15" />
         </div>
 
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] bg-[#151722] px-4 py-3.5 sm:px-5 sm:py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-white/[0.06] bg-[#14151b] px-4 py-3.5 sm:px-5 sm:py-4">
           <div className="min-w-0 pt-0.5">
             <h2 className="font-display text-lg font-semibold leading-snug text-zinc-50 sm:text-xl">
               {title}
@@ -76,7 +76,7 @@ export function ModalShell({
 
         {/* Sticky Footer */}
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.08] bg-[#14161f] px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-white/[0.06] bg-[#14151b] px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3 sm:px-5 sm:py-3.5">
             {footer}
           </div>
         )}
