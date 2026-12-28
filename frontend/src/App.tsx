@@ -33,6 +33,12 @@ import {
   normalizeText,
 } from './lib/format';
 import {
+  formatDraftReminderShare,
+  formatEditionStandingsShare,
+  formatGlobalStandingsShare,
+  shareOrCopyText,
+} from './lib/share';
+import {
   canAddAnyParticipant,
   canApplyDraftOrder,
   canEditCandidates,
@@ -69,6 +75,7 @@ import { DeleteConfirmModal } from './components/modals/DeleteConfirmModal';
 import { AuthModal } from './components/modals/AuthModal';
 import { AccountModal } from './components/modals/AccountModal';
 import { AdminUsersModal } from './components/modals/AdminUsersModal';
+import { PlayerDossierModal } from './components/modals/PlayerDossierModal';
 
 function getInitialViewMode(): ViewMode {
   if (typeof window !== 'undefined' && window.innerWidth < 768) {
@@ -131,6 +138,9 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [adminUsersModalOpen, setAdminUsersModalOpen] = useState(false);
+  const [dossierPlayerName, setDossierPlayerName] = useState<string | null>(
+    null,
+  );
 
   // Toasts
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -730,6 +740,74 @@ export default function App() {
     }, 2000);
   }
 
+  function handleOpenPlayerDossier(canonicalName: string) {
+    if (historyData?.funStats?.playerDossiers?.[canonicalName]) {
+      setDossierPlayerName(canonicalName);
+    }
+  }
+
+  function getSharePageUrl(): string {
+    if (typeof window === 'undefined') return '';
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+
+  async function handleShareStandings(scope: 'edition' | 'global') {
+    const pageUrl = getSharePageUrl();
+    let title: string;
+    let text: string;
+
+    if (scope === 'global') {
+      title = 'Necroporra — Clasificación Global';
+      text = formatGlobalStandingsShare(
+        historyData?.allTimeLeaderboard ?? [],
+        historyData?.champions.length ?? editions.length,
+        pageUrl,
+      );
+    } else {
+      if (!editionDetail) return;
+      title = `Necroporra ${editionDetail.year} — Clasificación`;
+      text = formatEditionStandingsShare(editionDetail, pageUrl);
+    }
+
+    try {
+      const outcome = await shareOrCopyText({ title, text });
+      if (outcome !== 'cancelled') {
+        pushToast(
+          'success',
+          outcome === 'shared' ? 'Compartido' : 'Resumen copiado para WhatsApp',
+        );
+      }
+    } catch {
+      pushToast('error', 'No se pudo compartir el resumen');
+    }
+  }
+
+  async function handleShareDraftReminder() {
+    if (!editionDetail) return;
+    const pageUrl = getSharePageUrl();
+    const title = `Necroporra ${editionDetail.year} — Faltan candidatos`;
+    const text = formatDraftReminderShare(editionDetail, pageUrl);
+
+    try {
+      const outcome = await shareOrCopyText({ title, text });
+      if (outcome !== 'cancelled') {
+        pushToast(
+          'success',
+          outcome === 'shared'
+            ? 'Compartido'
+            : 'Recordatorio copiado para WhatsApp',
+        );
+      }
+    } catch {
+      pushToast('error', 'No se pudo copiar el recordatorio');
+    }
+  }
+
+  const handleLoadRegistrationOptions = useCallback(async () => {
+    const res = await api.getRegistrationOptions();
+    return res.participants;
+  }, []);
+
   async function handleTestAndConnect(url: string): Promise<BackendStatus> {
     const next = await api.connect(url);
     setPendingApiUrl(null);
@@ -912,6 +990,7 @@ export default function App() {
           <PalmaresView
             history={historyData}
             onSelectEdition={handleSelectEdition}
+            onSelectPlayer={handleOpenPlayerDossier}
           />
         ) : editionDetail ? (
           <div className="space-y-5 md:space-y-6">
@@ -925,6 +1004,8 @@ export default function App() {
                   globalLeaderboard={historyData?.allTimeLeaderboard ?? []}
                   editionsCount={historyData?.champions.length ?? editions.length}
                   onSelectParticipant={handleHighlightParticipant}
+                  onSelectGlobalPlayer={handleOpenPlayerDossier}
+                  onShareStandings={(scope) => void handleShareStandings(scope)}
                   showPodium
                 />
               </div>
@@ -989,6 +1070,7 @@ export default function App() {
                 onDeleteParticipant={(participant) =>
                   setDeleteTarget(participant)
                 }
+                onShareDraftReminder={() => void handleShareDraftReminder()}
               />
 
               {/* Post-draft 1-tap final Captain selector for own team when still provisional */}
@@ -997,6 +1079,7 @@ export default function App() {
                 ownParticipant.captainConfirmed === false &&
                 ownParticipant.hitsCount === 0 && (
                   <CaptainConfirmBanner
+                    key={`${editionDetail.year}-${ownParticipant.id}`}
                     participant={ownParticipant}
                     onConfirmCaptain={handleConfirmCaptain}
                   />
@@ -1123,6 +1206,8 @@ export default function App() {
                   globalLeaderboard={historyData?.allTimeLeaderboard ?? []}
                   editionsCount={historyData?.champions.length ?? editions.length}
                   onSelectParticipant={handleHighlightParticipant}
+                  onSelectGlobalPlayer={handleOpenPlayerDossier}
+                  onShareStandings={(scope) => void handleShareStandings(scope)}
                 />
               </div>
             </div>
@@ -1262,10 +1347,7 @@ export default function App() {
           onClose={() => setAuthModalOpen(false)}
           onLogin={handleLogin}
           onRegister={handleRegister}
-          onLoadRegistrationOptions={async () => {
-            const res = await api.getRegistrationOptions();
-            return res.participants;
-          }}
+          onLoadRegistrationOptions={handleLoadRegistrationOptions}
           onOpenBackendSettings={() => setBackendModalOpen(true)}
         />
       )}
@@ -1290,6 +1372,16 @@ export default function App() {
           onNotify={pushToast}
         />
       )}
+
+      {dossierPlayerName &&
+        historyData?.funStats?.playerDossiers?.[dossierPlayerName] && (
+          <PlayerDossierModal
+            dossier={historyData.funStats.playerDossiers[dossierPlayerName]}
+            memorialFeed={historyData.memorialFeed}
+            onSelectEdition={(year) => void handleSelectEdition(year)}
+            onClose={() => setDossierPlayerName(null)}
+          />
+        )}
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
     </div>

@@ -10,21 +10,81 @@ import type {
   EditionStatus,
   EditionSummary,
   HistoryChampion,
+  HistoryFunStats,
   HistoryResponse,
+  ImmortalEntry,
+  LeagueAward,
+  LoyaltyEntry,
   MemorialEntry,
   Participant,
   ParticipantInput,
   Pick,
   PickUpdateInput,
+  PlayerDossier,
+  PlayerEditionSnapshot,
   StandingEntry,
 } from '../types';
 import {
   canonicalParticipantName,
+  formatPoints,
+  normalizeText,
   roundPoints,
   safeExternalUrl,
 } from './format';
 
 const STORAGE_KEY = 'necroporra_offline_store_v1';
+
+const CELEBRITY_ALIAS_MAP: Record<string, string> = {
+  biden: 'Joe Biden',
+  sabina: 'Joaquín Sabina',
+  'rey juan carlos': 'Juan Carlos I',
+  'gema cuervo': 'Gemma Cuervo',
+  'noam chonsky': 'Noam Chomsky',
+  'mohammed vi': 'Mohamed VI',
+  'mohamed vl': 'Mohamed VI',
+  'mohamed vi de marruecos': 'Mohamed VI',
+  'dandy barcelona': 'Dandy de Barcelona',
+  'joan pradels': 'Joan Pradells',
+  'carlos de inglaterra': 'Carlos III',
+  'kutxi romero': 'Kutxi Romera',
+  'celine dior': 'Celine Dion',
+  resines: 'Antonio Resines',
+  '6iz9ine': '6ix9ine',
+};
+
+function hasDiacritics(str: string): boolean {
+  return str !== str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function resolveCelebrity(rawName: string): {
+  key: string;
+  preferred: string | null;
+  raw: string;
+} {
+  const trimmed = rawName.trim().replace(/\s+/g, ' ');
+  const norm = normalizeText(trimmed);
+  const mapped = CELEBRITY_ALIAS_MAP[norm];
+  if (mapped) {
+    return { key: normalizeText(mapped), preferred: mapped, raw: trimmed };
+  }
+  return { key: norm, preferred: null, raw: trimmed };
+}
+
+function pickBestDisplayName(
+  preferred: string | null,
+  nameCounts: Map<string, number>,
+): string {
+  if (preferred) return preferred;
+  const entries = Array.from(nameCounts.entries()).sort((a, b) => {
+    if (b[1] !== a[1]) return b[1] - a[1];
+    const aAcc = hasDiacritics(a[0]) ? 1 : 0;
+    const bAcc = hasDiacritics(b[0]) ? 1 : 0;
+    if (bAcc !== aAcc) return bAcc - aAcc;
+    if (b[0].length !== a[0].length) return b[0].length - a[0].length;
+    return a[0].localeCompare(b[0], 'es');
+  });
+  return entries[0]?.[0] ?? '';
+}
 
 interface SeedPick {
   slot: number;
@@ -127,7 +187,7 @@ export function recomputeParticipant(
     0,
   );
   const totalPoints = roundPoints(baseSum + captainPoints);
-  const hitsCount = sortedPicks.filter((p) => p.isDeceased).length;
+  const hitsCount = sortedPicks.filter((p) => p.isDeceased || p.points > 0).length;
   const nationalCount = sortedPicks.filter(
     (p) => p.isNational && p.name.trim().length > 0,
   ).length;
@@ -748,7 +808,31 @@ export class OfflineStore {
     const leaderboardMap = new Map<string, AllTimeEntry>();
     const memorialFeed: MemorialEntry[] = [];
 
+    interface CelebrityTracker {
+      key: string;
+      preferred: string | null;
+      nameCounts: Map<string, number>;
+      timesPicked: number;
+      isDeceased: boolean;
+      yearsSet: Set<number>;
+      pickedBySet: Set<string>;
+    }
+
+    interface PlayerFunTracker {
+      canonicalName: string;
+      aliasesSet: Set<string>;
+      totalCaptainBonus: number;
+      captainHitsCount: number;
+      totalPicksFilled: number;
+      editions: PlayerEditionSnapshot[];
+      picksByCelebrity: Map<string, Set<number>>;
+    }
+
+    const celebrityMap = new Map<string, CelebrityTracker>();
+    const playerFunMap = new Map<string, PlayerFunTracker>();
+
     for (const detail of details) {
+      if (detail.status === 'draft') continue;
       const standingByParticipant = new Map<number, StandingEntry>();
       detail.standings.forEach((s) => standingByParticipant.set(s.participantId, s));
 
@@ -770,11 +854,27 @@ export class OfflineStore {
           leaderboardMap.set(canonical, entry);
         }
 
-        if (
-          participant.name.trim() !== canonical &&
-          !entry.aliases.includes(participant.name.trim())
-        ) {
-          entry.aliases.push(participant.name.trim());
+        let funPlayer = playerFunMap.get(canonical);
+        if (!funPlayer) {
+          funPlayer = {
+            canonicalName: canonical,
+            aliasesSet: new Set<string>([canonical]),
+            totalCaptainBonus: 0,
+            captainHitsCount: 0,
+            totalPicksFilled: 0,
+            editions: [],
+            picksByCelebrity: new Map<string, Set<number>>(),
+          };
+          playerFunMap.set(canonical, funPlayer);
+        }
+
+        const rawName = participant.name.trim();
+        if (rawName) {
+          funPlayer.aliasesSet.add(rawName);
+        }
+
+        if (rawName !== canonical && !entry.aliases.includes(rawName)) {
+          entry.aliases.push(rawName);
         }
 
         entry.editionsPlayed += 1;
@@ -795,8 +895,68 @@ export class OfflineStore {
           if (standing.position <= 3) entry.podiums += 1;
         }
 
+        const picksFilled = participant.picks.filter(
+          (pk) => pk.name.trim().length > 0,
+        ).length;
+        funPlayer.totalPicksFilled += picksFilled;
+        funPlayer.totalCaptainBonus = roundPoints(
+          funPlayer.totalCaptainBonus + participant.captainPoints,
+        );
+        if (participant.captainPoints > 0) {
+          funPlayer.captainHitsCount += 1;
+        }
+
+        funPlayer.editions.push({
+          year: detail.year,
+          status: detail.status,
+          position: standing?.position ?? null,
+          points: participant.totalPoints,
+          hitsCount: participant.hitsCount,
+          captainName: participant.captainName,
+          captainPoints: participant.captainPoints,
+          picksFilled,
+        });
+
         for (const pick of participant.picks) {
-          if (pick.isDeceased || pick.points > 0) {
+          const trimmedPickName = pick.name.trim();
+          const isHit = Boolean(pick.isDeceased || pick.points > 0);
+
+          if (trimmedPickName) {
+            const celeb = resolveCelebrity(trimmedPickName);
+            if (celeb.key) {
+              let tracker = celebrityMap.get(celeb.key);
+              if (!tracker) {
+                tracker = {
+                  key: celeb.key,
+                  preferred: celeb.preferred,
+                  nameCounts: new Map<string, number>(),
+                  timesPicked: 0,
+                  isDeceased: false,
+                  yearsSet: new Set<number>(),
+                  pickedBySet: new Set<string>(),
+                };
+                celebrityMap.set(celeb.key, tracker);
+              }
+              if (celeb.preferred) tracker.preferred = celeb.preferred;
+              tracker.nameCounts.set(
+                celeb.raw,
+                (tracker.nameCounts.get(celeb.raw) ?? 0) + 1,
+              );
+              tracker.timesPicked += 1;
+              if (isHit) tracker.isDeceased = true;
+              tracker.yearsSet.add(detail.year);
+              tracker.pickedBySet.add(canonical);
+
+              let playerYears = funPlayer.picksByCelebrity.get(celeb.key);
+              if (!playerYears) {
+                playerYears = new Set<number>();
+                funPlayer.picksByCelebrity.set(celeb.key, playerYears);
+              }
+              playerYears.add(detail.year);
+            }
+          }
+
+          if (isHit) {
             const isCaptain = participant.captainSlot === pick.slot;
             memorialFeed.push({
               year: detail.year,
@@ -833,10 +993,234 @@ export class OfflineStore {
       return a.pickName.localeCompare(b.pickName, 'es');
     });
 
+    // Resolve canonical display name per celebrity key
+    const celebrityDisplayName = new Map<string, string>();
+    for (const [key, tracker] of celebrityMap.entries()) {
+      celebrityDisplayName.set(
+        key,
+        pickBestDisplayName(tracker.preferred, tracker.nameCounts),
+      );
+    }
+
+    const immortals: ImmortalEntry[] = Array.from(celebrityMap.values())
+      .filter((c) => !c.isDeceased && c.timesPicked >= 2)
+      .map((c) => ({
+        name: celebrityDisplayName.get(c.key) ?? c.key,
+        timesPicked: c.timesPicked,
+        years: Array.from(c.yearsSet).sort((a, b) => b - a),
+        pickedBy: Array.from(c.pickedBySet).sort((a, b) =>
+          a.localeCompare(b, 'es'),
+        ),
+      }))
+      .sort((a, b) => {
+        if (b.timesPicked !== a.timesPicked) return b.timesPicked - a.timesPicked;
+        if (b.years.length !== a.years.length) return b.years.length - a.years.length;
+        if ((b.years[0] ?? 0) !== (a.years[0] ?? 0)) {
+          return (b.years[0] ?? 0) - (a.years[0] ?? 0);
+        }
+        return a.name.localeCompare(b.name, 'es');
+      })
+      .slice(0, 12);
+
+    const loyalties: LoyaltyEntry[] = [];
+    const playerDossiers: Record<string, PlayerDossier> = {};
+
+    for (const entry of allTimeLeaderboard) {
+      const tracker = playerFunMap.get(entry.canonicalName);
+      const recurringPicks: { name: string; count: number; years: number[] }[] = [];
+
+      if (tracker) {
+        for (const [celebKey, yearsSet] of tracker.picksByCelebrity.entries()) {
+          if (yearsSet.size >= 2) {
+            const years = Array.from(yearsSet).sort((a, b) => b - a);
+            const pickName = celebrityDisplayName.get(celebKey) ?? celebKey;
+            recurringPicks.push({
+              name: pickName,
+              count: years.length,
+              years,
+            });
+            loyalties.push({
+              playerName: entry.canonicalName,
+              pickName,
+              timesPicked: years.length,
+              years,
+            });
+          }
+        }
+      }
+
+      recurringPicks.sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        if ((b.years[0] ?? 0) !== (a.years[0] ?? 0)) {
+          return (b.years[0] ?? 0) - (a.years[0] ?? 0);
+        }
+        return a.name.localeCompare(b.name, 'es');
+      });
+
+      const aliases = tracker
+        ? Array.from(tracker.aliasesSet).sort((a, b) => {
+            if (a === entry.canonicalName) return -1;
+            if (b === entry.canonicalName) return 1;
+            return a.localeCompare(b, 'es');
+          })
+        : [entry.canonicalName];
+
+      playerDossiers[entry.canonicalName] = {
+        canonicalName: entry.canonicalName,
+        aliases,
+        editionsPlayed: entry.editionsPlayed,
+        titles: entry.titles,
+        podiums: entry.podiums,
+        totalPoints: entry.totalPoints,
+        totalHits: entry.totalHits,
+        totalCaptainBonus: tracker?.totalCaptainBonus ?? 0,
+        editions: (tracker?.editions ?? []).sort((a, b) => b.year - a.year),
+        recurringPicks,
+      };
+    }
+
+    loyalties.sort((a, b) => {
+      if (b.timesPicked !== a.timesPicked) return b.timesPicked - a.timesPicked;
+      if ((b.years[0] ?? 0) !== (a.years[0] ?? 0)) {
+        return (b.years[0] ?? 0) - (a.years[0] ?? 0);
+      }
+      const pCmp = a.playerName.localeCompare(b.playerName, 'es');
+      if (pCmp !== 0) return pCmp;
+      return a.pickName.localeCompare(b.pickName, 'es');
+    });
+
+    const awards: LeagueAward[] = [];
+
+    // 1. Golpe Maestro (big_hit)
+    if (memorialFeed.length > 0) {
+      const bestHit = [...memorialFeed].sort((a, b) => {
+        if (b.totalAwarded !== a.totalAwarded) return b.totalAwarded - a.totalAwarded;
+        if (b.year !== a.year) return b.year - a.year;
+        if (b.basePoints !== a.basePoints) return b.basePoints - a.basePoints;
+        return a.pickName.localeCompare(b.pickName, 'es');
+      })[0];
+
+      awards.push({
+        id: 'big_hit',
+        title: 'Golpe Maestro',
+        subtitle: 'Mayor botín en un solo acierto',
+        winnerName: canonicalParticipantName(bestHit.participantName),
+        highlight: `+${formatPoints(bestHit.totalAwarded)} pts`,
+        detail: `${bestHit.pickName} (${bestHit.year}${
+          bestHit.isCaptain ? ' · Capitán ×2' : ''
+        })`,
+      });
+    }
+
+    // 2. Ojo de Capitán (captain_sniper)
+    const captainCandidates = allTimeLeaderboard
+      .map((entry) => ({
+        entry,
+        tracker: playerFunMap.get(entry.canonicalName)!,
+      }))
+      .filter((item) => item.tracker && item.tracker.totalCaptainBonus > 0)
+      .sort((a, b) => {
+        if (b.tracker.totalCaptainBonus !== a.tracker.totalCaptainBonus) {
+          return b.tracker.totalCaptainBonus - a.tracker.totalCaptainBonus;
+        }
+        if (b.tracker.captainHitsCount !== a.tracker.captainHitsCount) {
+          return b.tracker.captainHitsCount - a.tracker.captainHitsCount;
+        }
+        if (b.entry.totalPoints !== a.entry.totalPoints) {
+          return b.entry.totalPoints - a.entry.totalPoints;
+        }
+        return a.entry.canonicalName.localeCompare(b.entry.canonicalName, 'es');
+      });
+
+    if (captainCandidates.length > 0) {
+      const topCap = captainCandidates[0];
+      awards.push({
+        id: 'captain_sniper',
+        title: 'Ojo de Capitán',
+        subtitle: 'Más puntos extra con el brazalete ×2',
+        winnerName: topCap.entry.canonicalName,
+        highlight: `+${formatPoints(topCap.tracker.totalCaptainBonus)} pts`,
+        detail: `${topCap.tracker.captainHitsCount} ${
+          topCap.tracker.captainHitsCount === 1
+            ? 'capitán acertado'
+            : 'capitanes acertados'
+        }`,
+      });
+    }
+
+    // 3. Mano de Santo (saint_touch)
+    const saintCandidates = allTimeLeaderboard
+      .map((entry) => ({
+        entry,
+        tracker: playerFunMap.get(entry.canonicalName)!,
+      }))
+      .filter((item) => item.tracker && item.tracker.totalPicksFilled > 0)
+      .sort((a, b) => {
+        const aZero = a.entry.totalHits === 0 ? 1 : 0;
+        const bZero = b.entry.totalHits === 0 ? 1 : 0;
+        if (bZero !== aZero) return bZero - aZero;
+        if (aZero === 1) {
+          if (b.tracker.totalPicksFilled !== a.tracker.totalPicksFilled) {
+            return b.tracker.totalPicksFilled - a.tracker.totalPicksFilled;
+          }
+          if (b.entry.editionsPlayed !== a.entry.editionsPlayed) {
+            return b.entry.editionsPlayed - a.entry.editionsPlayed;
+          }
+        } else {
+          const aRate = a.entry.totalHits / a.tracker.totalPicksFilled;
+          const bRate = b.entry.totalHits / b.tracker.totalPicksFilled;
+          if (aRate !== bRate) return aRate - bRate;
+          if (b.tracker.totalPicksFilled !== a.tracker.totalPicksFilled) {
+            return b.tracker.totalPicksFilled - a.tracker.totalPicksFilled;
+          }
+        }
+        return a.entry.canonicalName.localeCompare(b.entry.canonicalName, 'es');
+      });
+
+    if (saintCandidates.length > 0) {
+      const saint = saintCandidates[0];
+      awards.push({
+        id: 'saint_touch',
+        title: 'Mano de Santo',
+        subtitle: 'A quien elige, le alarga la vida',
+        winnerName: saint.entry.canonicalName,
+        highlight:
+          saint.entry.totalHits === 0
+            ? '0 bajas'
+            : `${saint.entry.totalHits} ${
+                saint.entry.totalHits === 1 ? 'baja' : 'bajas'
+              }`,
+        detail: `${saint.tracker.totalPicksFilled} picks en ${
+          saint.entry.editionsPlayed
+        } ${saint.entry.editionsPlayed === 1 ? 'edición' : 'ediciones'}`,
+      });
+    }
+
+    // 4. Fiel a sus Principios (most_loyal)
+    if (loyalties.length > 0) {
+      const topLoyalty = loyalties[0];
+      awards.push({
+        id: 'most_loyal',
+        title: 'Fiel a sus Principios',
+        subtitle: 'Mayor fidelidad a un mismo candidato',
+        winnerName: topLoyalty.playerName,
+        highlight: `${topLoyalty.timesPicked} años`,
+        detail: `${topLoyalty.pickName} (${topLoyalty.years.join(', ')})`,
+      });
+    }
+
+    const funStats: HistoryFunStats = {
+      immortals,
+      loyalties: loyalties.slice(0, 12),
+      awards,
+      playerDossiers,
+    };
+
     return {
       champions,
       allTimeLeaderboard,
       memorialFeed,
+      funStats,
     };
   }
 

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { httpError, normalizeIdentity } from './auth.js';
+import { httpError } from './auth.js';
+import { normalizeCelebrity } from './db.js';
 
 export function cryptoShuffle(items) {
   const result = [...items];
@@ -64,10 +65,11 @@ export function executeSnakeDraft({
   }
 
   const order = resolveDraftOrder(participants, customOrderIds);
-  const taken = new Map(); // normalized candidate name -> { participantId, name }
+  const taken = new Map(); // normalized celebrity key -> { participantId, name }
   const assignedPicks = new Map(
     order.map((p) => [Number(p.id), Array.from({ length: rounds }, () => '')])
   );
+  const poolCursor = new Map(order.map((p) => [Number(p.id), 0]));
 
   const turns = [];
   let totalCollisionsSkipped = 0;
@@ -84,12 +86,13 @@ export function executeSnakeDraft({
       const skipped = [];
       let selectedName = null;
       let priorityRank = null;
+      let idx = poolCursor.get(participantId) ?? 0;
 
-      for (let idx = 0; idx < pool.length; idx += 1) {
+      for (; idx < pool.length; idx += 1) {
         const candidate = String(pool[idx] ?? '').trim();
         if (!candidate) continue;
 
-        const key = normalizeIdentity(candidate);
+        const key = normalizeCelebrity(candidate).key;
         if (!key) continue;
 
         if (taken.has(key)) {
@@ -105,8 +108,11 @@ export function executeSnakeDraft({
         priorityRank = idx + 1;
         assignedPicks.get(participantId)[round - 1] = candidate;
         taken.set(key, { participantId, name: String(participant.name) });
+        idx += 1;
         break;
       }
+
+      poolCursor.set(participantId, idx);
 
       if (selectedName === null) {
         unfilledSlots += 1;

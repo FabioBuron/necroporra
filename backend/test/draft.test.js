@@ -263,14 +263,14 @@ describe('Pre-Draft & Snake Draft Engine', () => {
     assert.equal(carolR1.priorityRank, 2);
     assert.deepEqual(carolR1.skipped, [{ name: 'Bob 2', takenBy: 'Bob' }]);
 
-    // Bob's R2 must skip self-owned 'Bob 2' and 'bob 2' silently, and NOT count them as stolen
+    // Bob's R2 advances past previously evaluated candidates (so 'joaquin sabina' is NOT re-logged)
+    // and skips self-duplicate 'bob 2' silently without counting it as stolen
     const bobR2 = draftLog.turns.find((t) => t.round === 2 && t.participantName === 'Bob');
     assert.equal(bobR2.selectedName, 'Bob 3');
-    assert.deepEqual(bobR2.skipped, [{ name: 'joaquin sabina', takenBy: 'Alice' }]);
+    assert.deepEqual(bobR2.skipped, []);
 
-    // Total collisions skipped: 1 (Bob R1) + 1 (Carol R1) + 1 (Bob R2 vs Alice) + 1 (Bob R3 vs Alice) + 1 (Bob R4 vs Alice)
-    // + 1 (Carol R2 vs Bob) + 1 (Carol R3 vs Bob) + 1 (Carol R4 vs Bob) = 8
-    assert.equal(draftLog.totalCollisionsSkipped, 8);
+    // Total collisions skipped: 1 (Bob R1 vs Alice) + 1 (Carol R1 vs Bob) = 2 (never double-counted!)
+    assert.equal(draftLog.totalCollisionsSkipped, 2);
     assert.equal(draftLog.unfilledSlots, 0);
     assert.equal(draftLog.executedBy, 'tester');
     assert.equal(draftLog.forcedByAdmin, false);

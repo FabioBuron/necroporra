@@ -11,6 +11,7 @@ import {
   Plus,
   RotateCcw,
   ScrollText,
+  Share2,
   ShieldAlert,
   Trash2,
   UserPlus,
@@ -44,6 +45,7 @@ interface DraftHubPanelProps {
   onOpenDraftResults: () => void;
   onEditParticipant?: (participant: Participant) => void;
   onDeleteParticipant?: (participant: Participant) => void;
+  onShareDraftReminder?: () => void;
 }
 
 export function DraftHubPanel({
@@ -58,6 +60,7 @@ export function DraftHubPanel({
   onOpenDraftResults,
   onEditParticipant,
   onDeleteParticipant,
+  onShareDraftReminder,
 }: DraftHubPanelProps) {
   const [confirmForceOpen, setConfirmForceOpen] = useState(false);
   const [confirmReopenOpen, setConfirmReopenOpen] = useState(false);
@@ -245,13 +248,25 @@ export function DraftHubPanel({
         ) : missingList.length > 0 ? (
           <div
             role="status"
-            className="space-y-2 rounded-xl border border-amber-400/20 bg-amber-500/[0.05] px-3.5 py-2.5"
+            className="space-y-2.5 rounded-xl border border-amber-400/20 bg-amber-500/[0.05] px-3.5 py-2.5"
           >
-            <div className="flex items-center gap-1.5 text-xs font-medium text-amber-200">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-              <span>
-                Faltan elecciones ({missingList.length})
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-amber-200">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                <span>
+                  Faltan elecciones ({missingList.length})
+                </span>
+              </div>
+              {onShareDraftReminder && (
+                <button
+                  type="button"
+                  onClick={onShareDraftReminder}
+                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-amber-400/25 bg-[#09090c]/80 px-2.5 py-1 text-[11px] font-medium text-amber-200 transition hover:border-[#e5b869]/45 hover:text-[#f3d497] active:scale-95"
+                >
+                  <Share2 className="h-3 w-3 shrink-0" />
+                  <span>Recordar por WhatsApp</span>
+                </button>
+              )}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {missingList.map((mp) => (

@@ -172,10 +172,65 @@ export interface MemorialEntry {
   notes: string;
 }
 
+export interface ImmortalEntry {
+  name: string;
+  timesPicked: number;
+  years: number[];
+  pickedBy: string[];
+}
+
+export interface LoyaltyEntry {
+  playerName: string;
+  pickName: string;
+  timesPicked: number;
+  years: number[];
+}
+
+export interface LeagueAward {
+  id: 'captain_sniper' | 'big_hit' | 'saint_touch' | 'most_loyal';
+  title: string;
+  subtitle: string;
+  winnerName: string;
+  highlight: string;
+  detail: string;
+}
+
+export interface PlayerEditionSnapshot {
+  year: number;
+  status: EditionStatus;
+  position: number | null;
+  points: number;
+  hitsCount: number;
+  captainName: string;
+  captainPoints: number;
+  picksFilled: number;
+}
+
+export interface PlayerDossier {
+  canonicalName: string;
+  aliases: string[];
+  editionsPlayed: number;
+  titles: number;
+  podiums: number;
+  totalPoints: number;
+  totalHits: number;
+  totalCaptainBonus: number;
+  editions: PlayerEditionSnapshot[];
+  recurringPicks: { name: string; count: number; years: number[] }[];
+}
+
+export interface HistoryFunStats {
+  immortals: ImmortalEntry[];
+  loyalties: LoyaltyEntry[];
+  awards: LeagueAward[];
+  playerDossiers: Record<string, PlayerDossier>;
+}
+
 export interface HistoryResponse {
   champions: HistoryChampion[];
   allTimeLeaderboard: AllTimeEntry[];
   memorialFeed: MemorialEntry[];
+  funStats?: HistoryFunStats;
 }
 
 // Auth & RBAC types (synced with shared/types.ts)

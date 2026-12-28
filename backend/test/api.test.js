@@ -482,6 +482,158 @@ describe('Necroporra Backend API', () => {
     assert.equal(tejero.totalAwarded, 1);
   });
 
+  it('computes funStats (immortals, loyalties, awards, playerDossiers) in history endpoint', async () => {
+    await resetAndVerify();
+
+    const res = await request('/api/history');
+    assert.equal(res.status, 200);
+    const history = await res.json();
+    const { funStats, allTimeLeaderboard } = history;
+    assert.ok(funStats, 'Expected funStats in /api/history response');
+
+    // Immortals: top 10 surviving multi-picked celebrities, excluding deceased
+    assert.ok(Array.isArray(funStats.immortals));
+    assert.equal(funStats.immortals.length, 10);
+    const immortalNames = funStats.immortals.map((i) => i.name);
+    for (const deceased of [
+      'Clint Eastwood',
+      'Papa Francisco',
+      'Robe',
+      'Antonio Tejero',
+      'Gemma Cuervo',
+    ]) {
+      assert.ok(!immortalNames.includes(deceased), `Deceased ${deceased} should not be in immortals`);
+    }
+    for (const survivor of ['Joaquín Sabina', 'Joe Biden', 'José Luis Gil', 'Jordi Pujol']) {
+      assert.ok(immortalNames.includes(survivor), `Expected ${survivor} in immortals`);
+    }
+    assert.equal(funStats.immortals[0].name, 'Joaquín Sabina');
+    assert.equal(funStats.immortals[0].timesPicked, 4);
+    assert.deepEqual(funStats.immortals[0].years, [2026, 2025, 2024]);
+    for (let i = 0; i < funStats.immortals.length; i += 1) {
+      const curr = funStats.immortals[i];
+      assert.ok(curr.timesPicked >= 2);
+      assert.ok(curr.pickedBy.length > 0);
+      if (i > 0) {
+        const prev = funStats.immortals[i - 1];
+        assert.ok(
+          prev.timesPicked > curr.timesPicked ||
+            (prev.timesPicked === curr.timesPicked && prev.years.length >= curr.years.length)
+        );
+      }
+    }
+
+    // Loyalties: top 8 multi-year repeat picks per canonical player
+    assert.ok(Array.isArray(funStats.loyalties));
+    assert.equal(funStats.loyalties.length, 8);
+    for (const l of funStats.loyalties) {
+      assert.ok(l.timesPicked >= 2);
+      assert.equal(l.timesPicked, l.years.length);
+      for (let i = 1; i < l.years.length; i += 1) {
+        assert.ok(l.years[i - 1] > l.years[i], 'Loyalty years should be sorted DESC and unique');
+      }
+    }
+    assert.equal(funStats.loyalties[0].playerName, 'Martínez');
+    assert.equal(funStats.loyalties[0].timesPicked, 3);
+    assert.deepEqual(funStats.loyalties[0].years, [2026, 2025, 2024]);
+    const martinezLoyalties = funStats.loyalties.filter((l) => l.playerName === 'Martínez');
+    assert.ok(martinezLoyalties.length >= 2);
+
+    // Ensure alias normalization merged celebrity variants in loyalties and recurringPicks
+    const resinesLoyalty = funStats.loyalties.find(
+      (l) => l.playerName === 'Alba' && l.pickName === 'Antonio Resines'
+    );
+    assert.ok(resinesLoyalty, 'Expected Alba + Antonio Resines normalized loyalty');
+    assert.equal(resinesLoyalty.timesPicked, 2);
+
+    const pradellsLoyalty = funStats.loyalties.find(
+      (l) => l.playerName === 'Davicin' && l.pickName === 'Joan Pradells'
+    );
+    assert.ok(pradellsLoyalty, 'Expected Davicin + Joan Pradells normalized loyalty');
+    assert.equal(pradellsLoyalty.timesPicked, 2);
+
+    const noamRecurring = funStats.playerDossiers.Fabio.recurringPicks.find(
+      (r) => r.name === 'Noam Chomsky'
+    );
+    assert.ok(noamRecurring, 'Expected Fabio + Noam Chomsky normalized recurringPick');
+    assert.equal(noamRecurring.count, 2);
+
+    // Awards: big_hit, captain_sniper, saint_touch, most_loyal
+    assert.ok(Array.isArray(funStats.awards));
+    const awardsById = Object.fromEntries(funStats.awards.map((a) => [a.id, a]));
+    for (const id of ['big_hit', 'captain_sniper', 'saint_touch', 'most_loyal']) {
+      assert.ok(awardsById[id], `Expected award ${id}`);
+    }
+    assert.equal(awardsById.big_hit.title, 'Golpe Maestro');
+    assert.equal(awardsById.big_hit.winnerName, 'Gloria');
+    assert.equal(awardsById.big_hit.highlight, 'Robe · 4 pts');
+    assert.equal(awardsById.big_hit.detail, 'Robe (2025) · Capitán ×2');
+
+    assert.equal(awardsById.captain_sniper.title, 'Ojo de Capitán');
+    assert.equal(awardsById.captain_sniper.highlight, '+2 pts ×2');
+    assert.ok(['Burón', 'Gloria'].includes(awardsById.captain_sniper.winnerName));
+
+    assert.equal(awardsById.saint_touch.title, 'Mano de Santo');
+    assert.equal(awardsById.saint_touch.winnerName, 'Davicin');
+    assert.equal(awardsById.saint_touch.highlight, '0 pts en 24 picks');
+    assert.equal(
+      awardsById.saint_touch.detail,
+      '3 ediciones sin bajas — ¡talismán de longevidad!'
+    );
+
+    assert.equal(awardsById.most_loyal.title, 'Fiel a sus Principios');
+    assert.equal(awardsById.most_loyal.winnerName, funStats.loyalties[0].playerName);
+    assert.equal(awardsById.most_loyal.highlight, '3 años');
+    assert.equal(
+      awardsById.most_loyal.detail,
+      `Eligió a ${funStats.loyalties[0].pickName} en 2026, 2025, 2024`
+    );
+
+    // Player dossiers: one per allTimeLeaderboard entry with full timeline and captain bonus
+    const leaderboardNames = allTimeLeaderboard.map((e) => e.canonicalName).sort();
+    const dossierNames = Object.keys(funStats.playerDossiers).sort();
+    assert.deepEqual(dossierNames, leaderboardNames);
+
+    for (const lbEntry of allTimeLeaderboard) {
+      const dossier = funStats.playerDossiers[lbEntry.canonicalName];
+      assert.equal(dossier.canonicalName, lbEntry.canonicalName);
+      assert.deepEqual(dossier.aliases, lbEntry.aliases);
+      assert.equal(dossier.editionsPlayed, lbEntry.editionsPlayed);
+      assert.equal(dossier.titles, lbEntry.titles);
+      assert.equal(dossier.podiums, lbEntry.podiums);
+      assert.equal(dossier.totalPoints, lbEntry.totalPoints);
+      assert.equal(dossier.totalHits, lbEntry.totalHits);
+      assert.equal(dossier.editions.length, lbEntry.editionsPlayed);
+      for (let i = 1; i < dossier.editions.length; i += 1) {
+        assert.ok(dossier.editions[i - 1].year > dossier.editions[i].year);
+      }
+      const expectedCaptainBonus = Number(
+        dossier.editions.reduce((sum, ed) => sum + ed.captainPoints, 0).toFixed(2)
+      );
+      assert.equal(dossier.totalCaptainBonus, expectedCaptainBonus);
+      assert.ok(dossier.recurringPicks.length <= 6);
+      for (const rec of dossier.recurringPicks) {
+        assert.ok(rec.count >= 2);
+        assert.equal(rec.count, rec.years.length);
+      }
+    }
+
+    const gloriaDossier = funStats.playerDossiers.Gloria;
+    assert.equal(gloriaDossier.totalCaptainBonus, 2);
+    assert.equal(gloriaDossier.editions[0].year, 2026);
+    assert.equal(gloriaDossier.editions[1].year, 2025);
+    assert.equal(gloriaDossier.editions[1].captainName, 'Robe');
+    assert.equal(gloriaDossier.editions[1].captainPoints, 2);
+
+    const buronDossier = funStats.playerDossiers['Burón'];
+    assert.equal(buronDossier.totalCaptainBonus, 2);
+
+    const martinezDossier = funStats.playerDossiers['Martínez'];
+    assert.equal(martinezDossier.editionsPlayed, 3);
+    assert.ok(martinezDossier.recurringPicks.some((r) => r.name === 'Raúl Castro' && r.count === 3));
+    assert.ok(martinezDossier.recurringPicks.some((r) => r.name === 'Curro Romero' && r.count === 3));
+  });
+
   it('exports UTF-8 BOM CSV with expected headers and supports backup & reset', async () => {
     await resetAndVerify();
 

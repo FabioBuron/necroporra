@@ -38,6 +38,62 @@ const ALIAS_CANONICAL_MAP = new Map([
   ['buron', { key: 'buron', canonical: 'Burón' }],
 ]);
 
+const CELEBRITY_ALIAS_MAP = new Map([
+  ['biden', { key: 'joe biden', canonical: 'Joe Biden' }],
+  ['joe biden', { key: 'joe biden', canonical: 'Joe Biden' }],
+  ['sabina', { key: 'joaquin sabina', canonical: 'Joaquín Sabina' }],
+  ['joaquin sabina', { key: 'joaquin sabina', canonical: 'Joaquín Sabina' }],
+  ['rey juan carlos', { key: 'juan carlos i', canonical: 'Juan Carlos I' }],
+  ['juan carlos i', { key: 'juan carlos i', canonical: 'Juan Carlos I' }],
+  ['gema cuervo', { key: 'gemma cuervo', canonical: 'Gemma Cuervo' }],
+  ['gemma cuervo', { key: 'gemma cuervo', canonical: 'Gemma Cuervo' }],
+  ['noam chonsky', { key: 'noam chomsky', canonical: 'Noam Chomsky' }],
+  ['noam chomsky', { key: 'noam chomsky', canonical: 'Noam Chomsky' }],
+  ['mohammed vi', { key: 'mohamed vi', canonical: 'Mohamed VI' }],
+  ['mohamed vl', { key: 'mohamed vi', canonical: 'Mohamed VI' }],
+  ['mohamed vi de marruecos', { key: 'mohamed vi', canonical: 'Mohamed VI' }],
+  ['mohamed vi', { key: 'mohamed vi', canonical: 'Mohamed VI' }],
+  ['dandy barcelona', { key: 'dandy de barcelona', canonical: 'Dandy de Barcelona' }],
+  ['dandy de barcelona', { key: 'dandy de barcelona', canonical: 'Dandy de Barcelona' }],
+  ['joan pradels', { key: 'joan pradells', canonical: 'Joan Pradells' }],
+  ['joan pradells', { key: 'joan pradells', canonical: 'Joan Pradells' }],
+  ['carlos de inglaterra', { key: 'carlos iii', canonical: 'Carlos III' }],
+  ['carlos iii', { key: 'carlos iii', canonical: 'Carlos III' }],
+  ['kutxi romero', { key: 'kutxi romera', canonical: 'Kutxi Romera' }],
+  ['kutxi romera', { key: 'kutxi romera', canonical: 'Kutxi Romera' }],
+  ['celine dior', { key: 'celine dion', canonical: 'Celine Dion' }],
+  ['celine dion', { key: 'celine dion', canonical: 'Celine Dion' }],
+  ['resines', { key: 'antonio resines', canonical: 'Antonio Resines' }],
+  ['antonio resines', { key: 'antonio resines', canonical: 'Antonio Resines' }],
+  ['6iz9ine', { key: '6ix9ine', canonical: '6ix9ine' }],
+  ['6ix9ine', { key: '6ix9ine', canonical: '6ix9ine' }],
+]);
+
+export function normalizeCelebrity(rawName) {
+  const raw = String(rawName ?? '').trim().replace(/\s+/g, ' ');
+  const baseKey = normalizeIdentity(raw);
+  const mapped = CELEBRITY_ALIAS_MAP.get(baseKey);
+  if (mapped) {
+    return { key: mapped.key, preferred: mapped.canonical, raw };
+  }
+  return { key: baseKey, preferred: null, raw };
+}
+
+function chooseCelebrityDisplayName(entry) {
+  if (entry.preferred) return entry.preferred;
+  return [...entry.nameCounts.entries()].sort((a, b) => {
+    const aAcc = hasDiacritics(a[0]) ? 1 : 0;
+    const bAcc = hasDiacritics(b[0]) ? 1 : 0;
+    if (bAcc !== aAcc) return bAcc - aAcc;
+    if (b[1] !== a[1]) return b[1] - a[1];
+    const aUpper = a[0][0] === a[0][0]?.toUpperCase() ? 1 : 0;
+    const bUpper = b[0][0] === b[0][0]?.toUpperCase() ? 1 : 0;
+    if (bUpper !== aUpper) return bUpper - aUpper;
+    if (b[0].length !== a[0].length) return b[0].length - a[0].length;
+    return a[0].localeCompare(b[0], 'es');
+  })[0][0];
+}
+
 export function roundPoints(value) {
   const num = Number(value);
   if (!Number.isFinite(num)) return 0;
@@ -777,8 +833,11 @@ export function getHistory(db) {
 
   const allTimeMap = new Map();
   const memorialFeed = [];
+  const celebrityMap = new Map();
+  const loyaltyMap = new Map();
 
   for (const ed of editions) {
+    if (ed.status === 'draft') continue;
     const standingByParticipantId = new Map(
       ed.standings.map((s) => [s.participantId, s])
     );
@@ -797,8 +856,11 @@ export function getHistory(db) {
           podiums: 0,
           totalPoints: 0,
           totalHits: 0,
+          totalCaptainBonus: 0,
+          totalPicksFilled: 0,
           bestYear: null,
           bestPoints: -1,
+          editionSnapshots: [],
         };
         allTimeMap.set(aliasInfo.key, entry);
       }
@@ -810,6 +872,10 @@ export function getHistory(db) {
       entry.editionsSet.add(ed.year);
       entry.totalPoints = roundPoints(entry.totalPoints + p.totalPoints);
       entry.totalHits += p.hitsCount;
+      entry.totalCaptainBonus = roundPoints(entry.totalCaptainBonus + p.captainPoints);
+
+      const picksFilled = p.picks.filter((pk) => pk.name.trim().length > 0).length;
+      entry.totalPicksFilled += picksFilled;
 
       if (
         p.totalPoints > entry.bestPoints ||
@@ -825,7 +891,59 @@ export function getHistory(db) {
         if (standing.position <= 3) entry.podiums += 1;
       }
 
+      entry.editionSnapshots.push({
+        year: ed.year,
+        status: ed.status,
+        position: standing ? standing.position : null,
+        points: p.totalPoints,
+        hitsCount: p.hitsCount,
+        captainName: p.captainName,
+        captainPoints: p.captainPoints,
+        picksFilled,
+      });
+
       for (const pk of p.picks) {
+        const celebInfo = normalizeCelebrity(pk.name);
+        if (celebInfo.key) {
+          let celeb = celebrityMap.get(celebInfo.key);
+          if (!celeb) {
+            celeb = {
+              key: celebInfo.key,
+              preferred: celebInfo.preferred,
+              nameCounts: new Map(),
+              timesPicked: 0,
+              yearsSet: new Set(),
+              pickedByKeys: new Set(),
+              everDeceased: false,
+            };
+            celebrityMap.set(celebInfo.key, celeb);
+          }
+
+          if (celebInfo.preferred) celeb.preferred = celebInfo.preferred;
+          celeb.nameCounts.set(
+            celebInfo.raw,
+            (celeb.nameCounts.get(celebInfo.raw) ?? 0) + 1
+          );
+          celeb.timesPicked += 1;
+          celeb.yearsSet.add(ed.year);
+          celeb.pickedByKeys.add(aliasInfo.key);
+          if (pk.isDeceased || pk.points > 0) {
+            celeb.everDeceased = true;
+          }
+
+          const loyaltyPairKey = `${aliasInfo.key}\0${celebInfo.key}`;
+          let loyalty = loyaltyMap.get(loyaltyPairKey);
+          if (!loyalty) {
+            loyalty = {
+              playerKey: aliasInfo.key,
+              celebrityKey: celebInfo.key,
+              yearsSet: new Set(),
+            };
+            loyaltyMap.set(loyaltyPairKey, loyalty);
+          }
+          loyalty.yearsSet.add(ed.year);
+        }
+
         if (pk.isDeceased || pk.points > 0) {
           const isCaptain = pk.slot === p.captainSlot;
           const totalAwarded = isCaptain ? roundPoints(pk.points * 2) : pk.points;
@@ -849,6 +967,9 @@ export function getHistory(db) {
     }
   }
 
+  const canonicalNameByKey = new Map();
+  const entryByCanonicalName = new Map();
+
   const allTimeLeaderboard = [...allTimeMap.values()]
     .map((entry) => {
       let canonicalName = entry.preferred;
@@ -867,6 +988,9 @@ export function getHistory(db) {
         if (b === canonicalName) return 1;
         return a.localeCompare(b, 'es');
       });
+
+      canonicalNameByKey.set(entry.key, canonicalName);
+      entryByCanonicalName.set(canonicalName, entry);
 
       return {
         canonicalName,
@@ -897,10 +1021,201 @@ export function getHistory(db) {
     return a.slot - b.slot;
   });
 
+  const celebrityDisplayByKey = new Map();
+  for (const [key, celeb] of celebrityMap.entries()) {
+    celebrityDisplayByKey.set(key, chooseCelebrityDisplayName(celeb));
+  }
+
+  const immortals = [...celebrityMap.values()]
+    .filter((celeb) => !celeb.everDeceased && celeb.timesPicked >= 2)
+    .map((celeb) => ({
+      name: celebrityDisplayByKey.get(celeb.key),
+      timesPicked: celeb.timesPicked,
+      years: [...celeb.yearsSet].sort((a, b) => b - a),
+      pickedBy: [...celeb.pickedByKeys]
+        .map((key) => canonicalNameByKey.get(key))
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, 'es')),
+    }))
+    .sort((a, b) => {
+      if (b.timesPicked !== a.timesPicked) return b.timesPicked - a.timesPicked;
+      if (b.years.length !== a.years.length) return b.years.length - a.years.length;
+      return a.name.localeCompare(b.name, 'es');
+    })
+    .slice(0, 10);
+
+  const allMultiYearLoyalties = [...loyaltyMap.values()]
+    .filter((item) => item.yearsSet.size >= 2)
+    .map((item) => ({
+      playerKey: item.playerKey,
+      playerName: canonicalNameByKey.get(item.playerKey),
+      pickName: celebrityDisplayByKey.get(item.celebrityKey),
+      timesPicked: item.yearsSet.size,
+      years: [...item.yearsSet].sort((a, b) => b - a),
+    }))
+    .sort((a, b) => {
+      if (b.timesPicked !== a.timesPicked) return b.timesPicked - a.timesPicked;
+      if (b.years[0] !== a.years[0]) return b.years[0] - a.years[0];
+      const playerCmp = a.playerName.localeCompare(b.playerName, 'es');
+      if (playerCmp !== 0) return playerCmp;
+      return a.pickName.localeCompare(b.pickName, 'es');
+    });
+
+  const loyalties = allMultiYearLoyalties
+    .slice(0, 8)
+    .map(({ playerName, pickName, timesPicked, years }) => ({
+      playerName,
+      pickName,
+      timesPicked,
+      years,
+    }));
+
+  const recurringByPlayerKey = new Map();
+  for (const item of allMultiYearLoyalties) {
+    if (!recurringByPlayerKey.has(item.playerKey)) {
+      recurringByPlayerKey.set(item.playerKey, []);
+    }
+    recurringByPlayerKey.get(item.playerKey).push({
+      name: item.pickName,
+      count: item.timesPicked,
+      years: item.years,
+    });
+  }
+
+  const playerDossiers = {};
+  for (const lbEntry of allTimeLeaderboard) {
+    const rawEntry = entryByCanonicalName.get(lbEntry.canonicalName);
+    const recurringPicks = (recurringByPlayerKey.get(rawEntry.key) ?? [])
+      .sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.name.localeCompare(b.name, 'es');
+      })
+      .slice(0, 6);
+
+    playerDossiers[lbEntry.canonicalName] = {
+      canonicalName: lbEntry.canonicalName,
+      aliases: lbEntry.aliases,
+      editionsPlayed: lbEntry.editionsPlayed,
+      titles: lbEntry.titles,
+      podiums: lbEntry.podiums,
+      totalPoints: lbEntry.totalPoints,
+      totalHits: lbEntry.totalHits,
+      totalCaptainBonus: rawEntry.totalCaptainBonus,
+      editions: [...rawEntry.editionSnapshots].sort((a, b) => b.year - a.year),
+      recurringPicks,
+    };
+  }
+
+  const awards = [];
+
+  if (memorialFeed.length > 0) {
+    const topHit = [...memorialFeed].sort((a, b) => {
+      if (b.totalAwarded !== a.totalAwarded) return b.totalAwarded - a.totalAwarded;
+      if (b.year !== a.year) return b.year - a.year;
+      return a.participantName.localeCompare(b.participantName, 'es');
+    })[0];
+
+    if (topHit && topHit.totalAwarded > 0) {
+      const winnerKey = resolveAlias(topHit.participantName).key;
+      const winnerName = canonicalNameByKey.get(winnerKey) ?? topHit.participantName;
+      const pickInfo = normalizeCelebrity(topHit.pickName);
+      const displayPickName = celebrityDisplayByKey.get(pickInfo.key) ?? topHit.pickName;
+      awards.push({
+        id: 'big_hit',
+        title: 'Golpe Maestro',
+        subtitle: 'Mayor botín en un solo acierto',
+        winnerName,
+        highlight: `${displayPickName} · ${topHit.totalAwarded} pts`,
+        detail: topHit.isCaptain
+          ? `${displayPickName} (${topHit.year}) · Capitán ×2`
+          : `${displayPickName} (${topHit.year})`,
+      });
+    }
+  }
+
+  const topCaptain = [...allTimeLeaderboard]
+    .map((lbEntry) => ({
+      lbEntry,
+      rawEntry: entryByCanonicalName.get(lbEntry.canonicalName),
+    }))
+    .filter(({ rawEntry }) => rawEntry.totalCaptainBonus > 0)
+    .sort((a, b) => {
+      if (b.rawEntry.totalCaptainBonus !== a.rawEntry.totalCaptainBonus) {
+        return b.rawEntry.totalCaptainBonus - a.rawEntry.totalCaptainBonus;
+      }
+      if (b.lbEntry.totalPoints !== a.lbEntry.totalPoints) {
+        return b.lbEntry.totalPoints - a.lbEntry.totalPoints;
+      }
+      if (b.lbEntry.editionsPlayed !== a.lbEntry.editionsPlayed) {
+        return b.lbEntry.editionsPlayed - a.lbEntry.editionsPlayed;
+      }
+      return a.lbEntry.canonicalName.localeCompare(b.lbEntry.canonicalName, 'es');
+    })[0];
+
+  if (topCaptain) {
+    const { lbEntry, rawEntry } = topCaptain;
+    const editionsLabel = lbEntry.editionsPlayed === 1 ? 'edición' : 'ediciones';
+    awards.push({
+      id: 'captain_sniper',
+      title: 'Ojo de Capitán',
+      subtitle: 'Más puntos extra de capitán ×2',
+      winnerName: lbEntry.canonicalName,
+      highlight: `+${rawEntry.totalCaptainBonus} pts ×2`,
+      detail: `${lbEntry.totalHits} aciertos en ${lbEntry.editionsPlayed} ${editionsLabel}`,
+    });
+  }
+
+  const saint = [...allTimeLeaderboard]
+    .map((lbEntry) => ({
+      lbEntry,
+      rawEntry: entryByCanonicalName.get(lbEntry.canonicalName),
+    }))
+    .filter(({ lbEntry, rawEntry }) => lbEntry.totalPoints === 0 && rawEntry.totalPicksFilled > 0)
+    .sort((a, b) => {
+      if (b.rawEntry.totalPicksFilled !== a.rawEntry.totalPicksFilled) {
+        return b.rawEntry.totalPicksFilled - a.rawEntry.totalPicksFilled;
+      }
+      if (b.lbEntry.editionsPlayed !== a.lbEntry.editionsPlayed) {
+        return b.lbEntry.editionsPlayed - a.lbEntry.editionsPlayed;
+      }
+      return a.lbEntry.canonicalName.localeCompare(b.lbEntry.canonicalName, 'es');
+    })[0];
+
+  if (saint) {
+    const { lbEntry, rawEntry } = saint;
+    const editionsLabel = lbEntry.editionsPlayed === 1 ? 'edición' : 'ediciones';
+    awards.push({
+      id: 'saint_touch',
+      title: 'Mano de Santo',
+      subtitle: 'Mantiene vivos a todos sus picks',
+      winnerName: lbEntry.canonicalName,
+      highlight: `0 pts en ${rawEntry.totalPicksFilled} picks`,
+      detail: `${lbEntry.editionsPlayed} ${editionsLabel} sin bajas — ¡talismán de longevidad!`,
+    });
+  }
+
+  if (loyalties.length > 0) {
+    const topLoyalty = loyalties[0];
+    awards.push({
+      id: 'most_loyal',
+      title: 'Fiel a sus Principios',
+      subtitle: 'No suelta a su candidato ni con agua caliente',
+      winnerName: topLoyalty.playerName,
+      highlight: `${topLoyalty.timesPicked} años`,
+      detail: `Eligió a ${topLoyalty.pickName} en ${topLoyalty.years.join(', ')}`,
+    });
+  }
+
   return {
     champions,
     allTimeLeaderboard,
     memorialFeed,
+    funStats: {
+      immortals,
+      loyalties,
+      awards,
+      playerDossiers,
+    },
   };
 }
 

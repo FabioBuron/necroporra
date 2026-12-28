@@ -128,10 +128,17 @@ export function AuthModal({
     let active = true;
     onLoadRegistrationOptions()
       .then((opts) => {
-        if (active) setServerOptions(opts);
+        if (!active) return;
+        setServerOptions(opts);
+        setRegParticipantName((prev) => {
+          if (!prev.trim()) return prev;
+          const prevKey = normalizeText(prev);
+          const matched = opts.find((o) => normalizeText(o.name) === prevKey);
+          return matched?.claimed ? '' : prev;
+        });
       })
       .catch(() => {
-        // Fallback cleanly to knownParticipantNames
+        // Keep fallback to knownParticipantNames on transient fetch error
       });
     return () => {
       active = false;
@@ -139,7 +146,7 @@ export function AuthModal({
   }, [isLive, tab, onLoadRegistrationOptions]);
 
   const participantOptions = useMemo<RegistrationParticipantOption[]>(() => {
-    if (serverOptions && serverOptions.length > 0) {
+    if (serverOptions !== null) {
       return serverOptions;
     }
     const seen = new Map<string, string>();

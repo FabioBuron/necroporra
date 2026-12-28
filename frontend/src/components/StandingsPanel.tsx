@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crown, Globe, Trophy } from 'lucide-react';
+import { ChevronRight, Crown, Globe, Share2, Trophy } from 'lucide-react';
 import type { AllTimeEntry, EditionStatus, StandingEntry } from '../types';
 import { formatPoints } from '../lib/format';
 
@@ -10,6 +10,8 @@ interface StandingsPanelProps {
   globalLeaderboard?: AllTimeEntry[];
   editionsCount?: number;
   onSelectParticipant: (participantId: number) => void;
+  onSelectGlobalPlayer?: (canonicalName: string) => void;
+  onShareStandings?: (scope: 'edition' | 'global') => void;
   showPodium?: boolean;
 }
 
@@ -22,6 +24,8 @@ export function StandingsPanel({
   globalLeaderboard = [],
   editionsCount = 0,
   onSelectParticipant,
+  onSelectGlobalPlayer,
+  onShareStandings,
   showPodium = false,
 }: StandingsPanelProps) {
   const [scope, setScope] = useState<StandingsScope>('edition');
@@ -42,7 +46,7 @@ export function StandingsPanel({
     <section className="space-y-3.5 md:space-y-0 md:flex md:flex-col md:rounded-2xl md:border md:border-white/[0.06] md:bg-[#111216]">
       {/* Mobile Minimalist Header + Scope Switcher (< md) */}
       <div className="space-y-3 md:hidden">
-        <div className="flex items-baseline justify-between px-0.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-50">
             {activeScope === 'global' ? (
               <>
@@ -54,15 +58,28 @@ export function StandingsPanel({
               </>
             )}
           </h2>
-          <span className="text-xs text-zinc-500">
-            {activeScope === 'global'
-              ? `${editionsCount || 'Todas las'} edic.`
-              : status === 'finished'
-                ? 'Final'
-                : status === 'draft'
-                  ? 'Draft'
-                  : 'En vivo'}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-zinc-500">
+              {activeScope === 'global'
+                ? `${editionsCount || 'Todas las'} edic.`
+                : status === 'finished'
+                  ? 'Final'
+                  : status === 'draft'
+                    ? 'Draft'
+                    : 'En vivo'}
+            </span>
+            {onShareStandings && (
+              <button
+                type="button"
+                onClick={() => onShareStandings(activeScope)}
+                title="Compartir clasificación por WhatsApp"
+                aria-label="Compartir clasificación"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.08] bg-[#111216] text-zinc-400 transition hover:border-[#e5b869]/40 hover:text-[#f3d497] active:scale-95"
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         {hasGlobal && (
@@ -118,7 +135,9 @@ export function StandingsPanel({
             </h2>
             <p className="truncate text-[11px] text-zinc-500">
               {activeScope === 'global'
-                ? 'Acumulado histórico de todas las ediciones'
+                ? onSelectGlobalPlayer
+                  ? 'Pulsa un jugador para ver su ficha'
+                  : 'Acumulado histórico de todas las ediciones'
                 : status === 'finished'
                   ? `Clasificación final · ${year}`
                   : status === 'draft'
@@ -128,40 +147,54 @@ export function StandingsPanel({
           </div>
         </div>
 
-        {hasGlobal && (
-          <div
-            role="tablist"
-            aria-label="Cambiar clasificación"
-            className="inline-flex shrink-0 rounded-lg border border-white/[0.06] bg-[#0c0d11] p-0.5"
-          >
+        <div className="flex shrink-0 items-center gap-1.5">
+          {hasGlobal && (
+            <div
+              role="tablist"
+              aria-label="Cambiar clasificación"
+              className="inline-flex shrink-0 rounded-lg border border-white/[0.06] bg-[#0c0d11] p-0.5"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeScope === 'edition'}
+                onClick={() => setScope('edition')}
+                className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
+                  activeScope === 'edition'
+                    ? 'bg-[#1a1c25] text-[#f3d497]'
+                    : 'text-zinc-500 hover:text-zinc-200'
+                }`}
+              >
+                {year}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeScope === 'global'}
+                onClick={() => setScope('global')}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                  activeScope === 'global'
+                    ? 'bg-[#1a1c25] text-[#f3d497]'
+                    : 'text-zinc-500 hover:text-zinc-200'
+                }`}
+              >
+                Global
+              </button>
+            </div>
+          )}
+
+          {onShareStandings && (
             <button
               type="button"
-              role="tab"
-              aria-selected={activeScope === 'edition'}
-              onClick={() => setScope('edition')}
-              className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition ${
-                activeScope === 'edition'
-                  ? 'bg-[#1a1c25] text-[#f3d497]'
-                  : 'text-zinc-500 hover:text-zinc-200'
-              }`}
+              onClick={() => onShareStandings(activeScope)}
+              title="Compartir clasificación por WhatsApp"
+              aria-label="Compartir clasificación"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.06] bg-[#0c0d11] text-zinc-400 transition hover:border-[#e5b869]/40 hover:text-[#f3d497] active:scale-95"
             >
-              {year}
+              <Share2 className="h-3.5 w-3.5" />
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeScope === 'global'}
-              onClick={() => setScope('global')}
-              className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-                activeScope === 'global'
-                  ? 'bg-[#1a1c25] text-[#f3d497]'
-                  : 'text-zinc-500 hover:text-zinc-200'
-              }`}
-            >
-              Global
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Clean Elevated Surface for Mobile Podium + List (unified with desktop card) */}
@@ -177,13 +210,21 @@ export function StandingsPanel({
                     return <div key={slotIdx} />;
                   }
                   const isFirst = slotIdx === 0;
+                  const clickable = Boolean(onSelectGlobalPlayer);
                   return (
-                    <div
+                    <button
                       key={entry.canonicalName}
-                      className={`flex flex-col items-center justify-end rounded-xl border p-3 text-center ${
+                      type="button"
+                      disabled={!clickable}
+                      onClick={() => onSelectGlobalPlayer?.(entry.canonicalName)}
+                      className={`flex flex-col items-center justify-end rounded-xl border p-3 text-center transition ${
                         isFirst
                           ? 'border-[#e5b869]/30 bg-[#e5b869]/[0.07]'
                           : 'mt-2 border-white/[0.06] bg-[#171920]/70'
+                      } ${
+                        clickable
+                          ? 'hover:border-[#e5b869]/45 active:scale-95'
+                          : 'cursor-default'
                       }`}
                     >
                       <span
@@ -206,7 +247,7 @@ export function StandingsPanel({
                         {formatPoints(entry.totalPoints)}{' '}
                         {entry.totalPoints === 1 ? 'pt' : 'pts'}
                       </span>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -224,12 +265,20 @@ export function StandingsPanel({
                   const hasPoints = entry.totalPoints > 0;
                   const isFirst = hasPoints && pos === 1;
                   const isTop3 = hasPoints && pos <= 3;
+                  const clickable = Boolean(onSelectGlobalPlayer);
 
                   return (
-                    <div
+                    <button
                       key={entry.canonicalName}
-                      className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 md:min-h-[50px] md:py-2.5 ${
-                        isFirst ? 'bg-[#e5b869]/[0.04]' : ''
+                      type="button"
+                      disabled={!clickable}
+                      onClick={() => onSelectGlobalPlayer?.(entry.canonicalName)}
+                      className={`group flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition md:min-h-[50px] md:py-2.5 ${
+                        isFirst
+                          ? 'bg-[#e5b869]/[0.04] hover:bg-[#e5b869]/[0.08]'
+                          : 'hover:bg-white/[0.025]'
+                      } ${
+                        clickable ? 'active:bg-white/[0.04]' : 'cursor-default'
                       }`}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -288,18 +337,23 @@ export function StandingsPanel({
                         </div>
                       </div>
 
-                      <span
-                        className={`shrink-0 font-mono text-base font-semibold tabular-nums md:text-sm ${
-                          isFirst
-                            ? 'text-[#f3d497]'
-                            : hasPoints
-                              ? 'text-zinc-100'
-                              : 'text-zinc-600'
-                        }`}
-                      >
-                        {formatPoints(entry.totalPoints)}
-                      </span>
-                    </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span
+                          className={`font-mono text-base font-semibold tabular-nums md:text-sm ${
+                            isFirst
+                              ? 'text-[#f3d497]'
+                              : hasPoints
+                                ? 'text-zinc-100'
+                                : 'text-zinc-600'
+                          }`}
+                        >
+                          {formatPoints(entry.totalPoints)}
+                        </span>
+                        {clickable && (
+                          <ChevronRight className="h-3.5 w-3.5 text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-[#e5b869]" />
+                        )}
+                      </div>
+                    </button>
                   );
                 })}
               </div>

@@ -29,6 +29,7 @@ import {
   findParticipantByIdentityInEdition,
   findUserByParticipantIdentity,
   getRegistrationParticipantOptions,
+  normalizeCelebrity,
   getAllEditionDetails,
   getAppSettings,
   getEditionDetail,
@@ -429,7 +430,9 @@ export function createApp({
 
   app.get('/api/auth/registration-options', (_req, res) => {
     const settings = getAppSettings(db);
-    const participants = getRegistrationParticipantOptions(db);
+    const participants = settings.registrationEnabled
+      ? getRegistrationParticipantOptions(db)
+      : [];
     res.json({
       registrationEnabled: settings.registrationEnabled,
       participants,
@@ -1290,7 +1293,7 @@ export function createApp({
       const cleaned = String(rawItem ?? '').trim().replace(/\s+/g, ' ');
       if (!cleaned) continue;
       validateMaxLength(cleaned, MAX_NAME_LENGTH, 'candidate');
-      const key = normalizeIdentity(cleaned);
+      const key = normalizeCelebrity(cleaned).key;
       if (!key || seenKeys.has(key)) continue;
       seenKeys.add(key);
       deduped.push(cleaned);
@@ -1382,6 +1385,13 @@ export function createApp({
     const slot = parseInteger(req.body?.captainSlot, 'captainSlot');
     if (slot < 1 || slot > 8) {
       throw httpError(400, 'captainSlot debe estar entre 1 y 8');
+    }
+
+    const slotPick = db
+      .prepare('SELECT name FROM picks WHERE participant_id = ? AND slot = ?')
+      .get(participantId, slot);
+    if (!slotPick || !String(slotPick.name ?? '').trim()) {
+      throw httpError(400, 'No puedes elegir como capitán un hueco vacío');
     }
 
     db.prepare(
