@@ -37,19 +37,47 @@ const STORAGE_KEY = 'necroporra_offline_store_v1';
 const CELEBRITY_ALIAS_MAP: Record<string, string> = {
   biden: 'Joe Biden',
   sabina: 'Joaquín Sabina',
+  'juan carlos': 'Juan Carlos I',
   'rey juan carlos': 'Juan Carlos I',
+  'rey juan carlos i': 'Juan Carlos I',
+  'jordi puyol': 'Jordi Pujol',
+  maduro: 'Nicolás Maduro',
+  trump: 'Donald Trump',
+  putin: 'Vladímir Putin',
+  netanyahu: 'Benjamín Netanyahu',
+  zelensky: 'Zelenski',
+  'volodimir zelenski': 'Zelenski',
+  'volodymyr zelensky': 'Zelenski',
+  milei: 'Javier Milei',
   'gema cuervo': 'Gemma Cuervo',
   'noam chonsky': 'Noam Chomsky',
   'mohammed vi': 'Mohamed VI',
   'mohamed vl': 'Mohamed VI',
   'mohamed vi de marruecos': 'Mohamed VI',
   'dandy barcelona': 'Dandy de Barcelona',
+  'el dandy de barcelona': 'Dandy de Barcelona',
   'joan pradels': 'Joan Pradells',
   'carlos de inglaterra': 'Carlos III',
+  'carlos iii de inglaterra': 'Carlos III',
+  'rey carlos iii': 'Carlos III',
   'kutxi romero': 'Kutxi Romera',
   'celine dior': 'Celine Dion',
   resines: 'Antonio Resines',
   '6iz9ine': '6ix9ine',
+  'snoop dog': 'Snoop Dogg',
+  anuel: 'Anuel AA',
+  briatore: 'Flavio Briatore',
+  lula: 'Lula da Silva',
+  'luiz inacio lula da silva': 'Lula da Silva',
+  musiala: 'Jamal Musiala',
+  'sergio aguero': 'Kun Agüero',
+  'maria angeles de lamo': 'María Ángeles del Amo',
+  'eliodoro gallego': 'Heliodoro Gallego',
+  'heliodoro alcalde': 'Heliodoro Gallego',
+  'enriquez negreira': 'Negreira',
+  'jose maria enriquez negreira': 'Negreira',
+  'erika kirk': 'Erica Kirk',
+  'michael j fox': 'Michael J. Fox',
 };
 
 function hasDiacritics(str: string): boolean {
@@ -62,7 +90,10 @@ function resolveCelebrity(rawName: string): {
   raw: string;
 } {
   const trimmed = rawName.trim().replace(/\s+/g, ' ');
-  const norm = normalizeText(trimmed);
+  const norm = normalizeText(trimmed)
+    .replace(/[.\-'"“”‘’]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   const mapped = CELEBRITY_ALIAS_MAP[norm];
   if (mapped) {
     return { key: normalizeText(mapped), preferred: mapped, raw: trimmed };
