@@ -33,6 +33,25 @@ import {
 } from './format';
 
 const STORAGE_KEY = 'necroporra_offline_store_v1';
+const DEFAULT_TIME_ZONE = 'Europe/Madrid';
+
+export function getCurrentCalendarYear(
+  now: Date | number | string = new Date(),
+  timeZone = DEFAULT_TIME_ZONE,
+): number {
+  const date = now instanceof Date ? now : new Date(now);
+  try {
+    const formatted = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+    }).format(date);
+    const parsed = Number.parseInt(formatted, 10);
+    if (Number.isInteger(parsed)) return parsed;
+  } catch {
+    // Fallback to UTC year
+  }
+  return date.getUTCFullYear();
+}
 
 const CELEBRITY_ALIAS_MAP: Record<string, string> = {
   biden: 'Joe Biden',
@@ -155,6 +174,7 @@ interface SeedFile {
 interface StoredEdition {
   year: number;
   status: EditionStatus;
+  autoClosedAt?: string | null;
   rules: EditionRules;
   participants: Participant[];
 }
@@ -408,10 +428,34 @@ function hydrateSeed(): PersistedState {
 export class OfflineStore {
   private state: PersistedState;
   private storage: StorageLike | null;
+  private getNow: () => Date;
 
-  constructor(storage?: StorageLike | null) {
+  constructor(storage?: StorageLike | null, now?: () => Date) {
     this.storage = storage === undefined ? getDefaultStorage() : storage;
+    this.getNow = now ?? (() => new Date());
     this.state = this.loadState();
+    this.autoCloseExpiredEditions();
+  }
+
+  private autoCloseExpiredEditions(): void {
+    const now = this.getNow();
+    const currentYear = getCurrentCalendarYear(now);
+    const closedAt = now.toISOString();
+    let changed = false;
+    for (const edition of this.state.editions) {
+      if (
+        edition.year < currentYear &&
+        edition.status !== 'finished' &&
+        !edition.autoClosedAt
+      ) {
+        edition.status = 'finished';
+        edition.autoClosedAt = closedAt;
+        changed = true;
+      }
+    }
+    if (changed) {
+      this.saveState();
+    }
   }
 
   private loadState(): PersistedState {
@@ -469,6 +513,7 @@ export class OfflineStore {
   }
 
   getEditions(): EditionSummary[] {
+    this.autoCloseExpiredEditions();
     return [...this.state.editions]
       .sort((a, b) => b.year - a.year)
       .map((ed) => {
@@ -489,6 +534,7 @@ export class OfflineStore {
   }
 
   getEdition(year: number): EditionDetail {
+    this.autoCloseExpiredEditions();
     const edition = this.state.editions.find((e) => e.year === year);
     if (!edition) {
       throw new Error(`No se encontró la edición ${year}`);
@@ -560,9 +606,12 @@ export class OfflineStore {
       }
     }
 
+    const currentYear = getCurrentCalendarYear(this.getNow());
+    const status = input.status ?? 'active';
     const newEdition: StoredEdition = {
       year,
-      status: input.status ?? 'active',
+      status,
+      autoClosedAt: year < currentYear && status !== 'finished' ? 'manual' : null,
       rules,
       participants: importedParticipants,
     };
@@ -577,7 +626,10 @@ export class OfflineStore {
   updateEditionStatus(year: number, status: EditionStatus): EditionDetail {
     const edition = this.state.editions.find((e) => e.year === year);
     if (!edition) throw new Error(`No se encontró la edición ${year}`);
+    const currentYear = getCurrentCalendarYear(this.getNow());
     edition.status = status;
+    edition.autoClosedAt =
+      year < currentYear ? (edition.autoClosedAt ?? 'manual') : null;
     this.saveState();
     return this.toEditionDetail(edition);
   }
@@ -815,6 +867,7 @@ export class OfflineStore {
   }
 
   getHistory(): HistoryResponse {
+    this.autoCloseExpiredEditions();
     const details = [...this.state.editions]
       .sort((a, b) => b.year - a.year)
       .map((e) => this.toEditionDetail(e));

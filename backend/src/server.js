@@ -10,7 +10,23 @@ const server = app.listen(PORT, HOST, () => {
   console.log(`SQLite DB: ${app.locals.dbPath}`);
 });
 
+const AUTO_CLOSE_INTERVAL_MS = 5 * 60 * 1000;
+const autoCloseTimer = setInterval(() => {
+  try {
+    const result = app.locals.autoCloseExpiredEditions?.();
+    if (result?.closedCount > 0) {
+      console.log(
+        `[necroporra-api] Auto-closed ${result.closedCount} expired edition(s) for calendar year ${result.currentYear}`
+      );
+    }
+  } catch (err) {
+    console.error('[necroporra-api auto-close error]', err);
+  }
+}, AUTO_CLOSE_INTERVAL_MS);
+autoCloseTimer.unref();
+
 function shutdown() {
+  clearInterval(autoCloseTimer);
   server.close(() => {
     try {
       app.locals.db.close();

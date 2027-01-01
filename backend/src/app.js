@@ -24,10 +24,13 @@ import {
   verifySecretConstantTime,
 } from './auth.js';
 import {
+  autoCloseExpiredEditions,
   countActiveAdmins,
   DEFAULT_RULES,
+  DEFAULT_TIME_ZONE,
   findParticipantByIdentityInEdition,
   findUserByParticipantIdentity,
+  getCurrentCalendarYear,
   getRegistrationParticipantOptions,
   normalizeCelebrity,
   getAllEditionDetails,
@@ -329,8 +332,14 @@ export function createApp({
   rateLimitMax,
   rateLimitWindowMs,
   allowedOrigins,
+  now = () => new Date(),
+  timeZone = process.env.APP_TIMEZONE || DEFAULT_TIME_ZONE,
 } = {}) {
   const { db, dbPath: resolvedDbPath } = openDatabase(dbPath);
+  const getNow = typeof now === 'function' ? now : () => new Date(now);
+  const runAutoClose = () => autoCloseExpiredEditions(db, getNow(), timeZone);
+  runAutoClose();
+
   const app = express();
   const baseMax =
     Number.isInteger(rateLimitMax) && rateLimitMax > 0 ? rateLimitMax : DEFAULT_RATE_LIMIT_MAX;
@@ -356,6 +365,7 @@ export function createApp({
   app.set('trust proxy', 1);
   app.locals.db = db;
   app.locals.dbPath = resolvedDbPath;
+  app.locals.autoCloseExpiredEditions = runAutoClose;
 
   app.use(securityHeaders);
 
@@ -384,6 +394,10 @@ export function createApp({
 
   app.use(express.json({ limit: '2mb' }));
   app.use(attachAuth(db));
+  app.use('/api', (_req, _res, next) => {
+    runAutoClose();
+    next();
+  });
 
   function getClientIp(req) {
     return req.ip || req.socket?.remoteAddress || 'unknown';
@@ -875,10 +889,13 @@ export function createApp({
         .all(sourceParticipantsYear);
     }
 
+    const currentYear = getCurrentCalendarYear(getNow(), timeZone);
+    const autoClosedAt = year < currentYear && status !== 'finished' ? 'manual' : null;
+
     withTransaction(db, () => {
       db.prepare(
-        `INSERT INTO editions (year, status, rules_json) VALUES (?, ?, ?)`
-      ).run(year, status, JSON.stringify(rules));
+        `INSERT INTO editions (year, status, rules_json, auto_closed_at) VALUES (?, ?, ?, ?)`
+      ).run(year, status, JSON.stringify(rules), autoClosedAt);
 
       const insertParticipant = db.prepare(
         `INSERT INTO participants (edition_year, name, draft_order, captain_slot, candidate_pool_json)
@@ -923,11 +940,20 @@ export function createApp({
       rules = { ...rules, ...validateRules(body.rules) };
     }
 
-    db.prepare(
-      `UPDATE editions
-       SET status = ?, rules_json = ?, updated_at = datetime('now')
-       WHERE year = ?`
-    ).run(status, JSON.stringify(rules), year);
+    const currentYear = getCurrentCalendarYear(getNow(), timeZone);
+    if (year < currentYear) {
+      db.prepare(
+        `UPDATE editions
+         SET status = ?, rules_json = ?, auto_closed_at = COALESCE(auto_closed_at, 'manual'), updated_at = datetime('now')
+         WHERE year = ?`
+      ).run(status, JSON.stringify(rules), year);
+    } else {
+      db.prepare(
+        `UPDATE editions
+         SET status = ?, rules_json = ?, auto_closed_at = NULL, updated_at = datetime('now')
+         WHERE year = ?`
+      ).run(status, JSON.stringify(rules), year);
+    }
 
     res.json(getEditionDetail(db, year, req.user));
   });
@@ -1679,6 +1705,7 @@ export function createApp({
 
   app.post('/api/reset', requireAdmin, (_req, res) => {
     const editionsCount = resetDatabase(db);
+    runAutoClose();
     res.json({ ok: true, editionsCount });
   });
 

@@ -19,7 +19,11 @@ function bearer(token) {
 }
 
 async function startServer(options = {}) {
-  const app = createApp({ dbPath: ':memory:', ...options });
+  const app = createApp({
+    dbPath: ':memory:',
+    now: () => new Date('2026-06-15T12:00:00Z'),
+    ...options,
+  });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();

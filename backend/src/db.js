@@ -9,6 +9,43 @@ const __dirname = path.dirname(__filename);
 
 export const DEFAULT_DB_PATH = path.resolve(__dirname, '../data/necroporra.db');
 export const SEED_PATH = path.resolve(__dirname, '../../data/seed.json');
+export const DEFAULT_TIME_ZONE = 'Europe/Madrid';
+
+export function getCurrentCalendarYear(now = new Date(), timeZone = DEFAULT_TIME_ZONE) {
+  const date = now instanceof Date ? now : new Date(now);
+  try {
+    const formatted = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+    }).format(date);
+    const parsed = Number.parseInt(formatted, 10);
+    if (Number.isInteger(parsed)) return parsed;
+  } catch {
+    // fallback to UTC year if an invalid timeZone is ever supplied
+  }
+  return date.getUTCFullYear();
+}
+
+export function autoCloseExpiredEditions(db, now = new Date(), timeZone = DEFAULT_TIME_ZONE) {
+  const date = now instanceof Date ? now : new Date(now);
+  const currentYear = getCurrentCalendarYear(date, timeZone);
+  const closedAt = date.toISOString();
+  const result = db
+    .prepare(
+      `UPDATE editions
+       SET status = 'finished',
+           auto_closed_at = ?,
+           updated_at = datetime('now')
+       WHERE year < ?
+         AND status != 'finished'
+         AND auto_closed_at IS NULL`
+    )
+    .run(closedAt, currentYear);
+  return {
+    currentYear,
+    closedCount: Number(result?.changes ?? 0),
+  };
+}
 
 export const DEFAULT_RULES = {
   picksCount: 8,
@@ -203,6 +240,7 @@ function migrateEditionsTable(db) {
 
   const columns = db.prepare('PRAGMA table_info(editions)').all();
   const hasDraftLogCol = columns.some((col) => col.name === 'draft_log_json');
+  const hasAutoClosedCol = columns.some((col) => col.name === 'auto_closed_at');
   const createSql = String(tableRow.sql ?? '');
   const supportsDraftStatus = createSql.includes("'draft'");
 
@@ -216,11 +254,12 @@ function migrateEditionsTable(db) {
             status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('draft', 'active', 'finished')),
             rules_json TEXT NOT NULL,
             draft_log_json TEXT DEFAULT NULL,
+            auto_closed_at TEXT DEFAULT NULL,
             created_at TEXT NOT NULL DEFAULT (datetime('now')),
             updated_at TEXT NOT NULL DEFAULT (datetime('now'))
           );
-          INSERT INTO editions_new (year, status, rules_json, draft_log_json, created_at, updated_at)
-          SELECT year, status, rules_json, ${hasDraftLogCol ? 'draft_log_json' : 'NULL'}, created_at, updated_at
+          INSERT INTO editions_new (year, status, rules_json, draft_log_json, auto_closed_at, created_at, updated_at)
+          SELECT year, status, rules_json, ${hasDraftLogCol ? 'draft_log_json' : 'NULL'}, ${hasAutoClosedCol ? 'auto_closed_at' : 'NULL'}, created_at, updated_at
           FROM editions;
           DROP TABLE editions;
           ALTER TABLE editions_new RENAME TO editions;
@@ -234,6 +273,9 @@ function migrateEditionsTable(db) {
 
   if (!hasDraftLogCol) {
     db.exec('ALTER TABLE editions ADD COLUMN draft_log_json TEXT DEFAULT NULL;');
+  }
+  if (!hasAutoClosedCol) {
+    db.exec('ALTER TABLE editions ADD COLUMN auto_closed_at TEXT DEFAULT NULL;');
   }
 }
 
@@ -256,6 +298,7 @@ export function ensureSchema(db) {
       status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('draft', 'active', 'finished')),
       rules_json TEXT NOT NULL,
       draft_log_json TEXT DEFAULT NULL,
+      auto_closed_at TEXT DEFAULT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );

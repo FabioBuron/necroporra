@@ -82,7 +82,10 @@ describe('OfflineStore & scoring rules', () => {
     expect(canonicalParticipantName('Cob')).toBe('Victor Cob');
     expect(canonicalParticipantName('Victor Cob')).toBe('Victor Cob');
 
-    const store = new OfflineStore(createMemoryStorage());
+    const store = new OfflineStore(
+      createMemoryStorage(),
+      () => new Date('2026-06-15T12:00:00Z'),
+    );
     const history = store.getHistory();
 
     const martinez = history.allTimeLeaderboard.find(
@@ -273,5 +276,27 @@ describe('OfflineStore & scoring rules', () => {
     expect(summary2027.status).toBe('draft');
     expect(summary2027.draftReadyCount).toBe(0);
     expect(summary2027.draftMissingCount).toBe(11);
+  });
+
+  it('auto-closes expired editions when Europe/Madrid crosses Jan 1 of the next year', () => {
+    let fakeNow = new Date('2026-12-31T22:59:59Z'); // 23:59:59 CET (still 2026)
+    const store = new OfflineStore(createMemoryStorage(), () => fakeNow);
+    store.createEdition({ year: 2027, status: 'active' });
+
+    expect(store.getEdition(2026).status).toBe('active');
+    expect(store.getEdition(2027).status).toBe('active');
+
+    // Cross into 2027-01-01 00:00:01 CET -> 2026 closes, Alba gains her title
+    fakeNow = new Date('2026-12-31T23:00:01Z');
+    expect(store.getEdition(2026).status).toBe('finished');
+    expect(store.getEdition(2027).status).toBe('active');
+    const alba = store
+      .getHistory()
+      .allTimeLeaderboard.find((e) => e.canonicalName === 'Alba')!;
+    expect(alba.titles).toBe(1);
+
+    // Cross into 2028-01-01 00:00:01 CET -> 2027 closes too
+    fakeNow = new Date('2027-12-31T23:00:01Z');
+    expect(store.getEdition(2027).status).toBe('finished');
   });
 });

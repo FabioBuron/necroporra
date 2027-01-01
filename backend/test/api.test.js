@@ -37,7 +37,10 @@ async function resetAndVerify() {
 }
 
 before(async () => {
-  app = createApp({ dbPath: ':memory:' });
+  app = createApp({
+    dbPath: ':memory:',
+    now: () => new Date('2026-06-15T12:00:00Z'),
+  });
   server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
@@ -858,6 +861,108 @@ describe('Necroporra Backend API', () => {
     } finally {
       await new Promise((resolve) => customServer.close(resolve));
       customApp.locals.db.close();
+    }
+  });
+
+  it('auto-closes expired editions at midnight Europe/Madrid on Jan 1 for every year while respecting manual admin reopen', async () => {
+    let fakeNow = new Date('2026-12-31T22:59:59Z'); // 23:59:59 CET (still 2026 in Madrid)
+    const timedApp = createApp({
+      dbPath: ':memory:',
+      now: () => fakeNow,
+      timeZone: 'Europe/Madrid',
+    });
+    const timedServer = http.createServer(timedApp);
+    await new Promise((resolve) => timedServer.listen(0, '127.0.0.1', resolve));
+    const port = timedServer.address().port;
+    const url = (p) => `http://127.0.0.1:${port}${p}`;
+
+    try {
+      const loginRes = await fetch(url('/api/auth/login'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: (process.env.ADMIN_USERNAME || 'admin').toLowerCase(),
+          password: process.env.ADMIN_PASSWORD || 'Necroporra2026!',
+        }),
+      });
+      const { token } = await loginRes.json();
+      const authHeaders = {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      };
+
+      // Create 2027 (active) and 2028 (draft)
+      assert.equal(
+        (
+          await fetch(url('/api/editions'), {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({ year: 2027, status: 'active' }),
+          })
+        ).status,
+        201
+      );
+      assert.equal(
+        (
+          await fetch(url('/api/editions'), {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({ year: 2028, status: 'draft' }),
+          })
+        ).status,
+        201
+      );
+
+      // Still 2026 in Madrid: 2026 active, 2027 active, 2028 draft
+      let summaries = await (await fetch(url('/api/editions'))).json();
+      const statusMap = (res) => Object.fromEntries(res.editions.map((e) => [e.year, e.status]));
+      assert.deepEqual(statusMap(summaries), {
+        2028: 'draft',
+        2027: 'active',
+        2026: 'active',
+        2025: 'finished',
+        2024: 'finished',
+      });
+
+      // Cross midnight into 2027-01-01 00:00:01 CET (2026-12-31T23:00:01Z)
+      fakeNow = new Date('2026-12-31T23:00:01Z');
+      summaries = await (await fetch(url('/api/editions'))).json();
+      assert.deepEqual(statusMap(summaries), {
+        2028: 'draft',
+        2027: 'active',
+        2026: 'finished',
+        2025: 'finished',
+        2024: 'finished',
+      });
+
+      // Alba now gets her official 2026 title in /api/history
+      const history2027 = await (await fetch(url('/api/history'))).json();
+      const albaEntry = history2027.allTimeLeaderboard.find((p) => p.canonicalName === 'Alba');
+      assert.equal(albaEntry.titles, 1);
+
+      // Admin manually reopens 2026 -> subsequent reads do NOT override the manual reopen
+      const reopenRes = await fetch(url('/api/editions/2026'), {
+        method: 'PATCH',
+        headers: authHeaders,
+        body: JSON.stringify({ status: 'active' }),
+      });
+      assert.equal(reopenRes.status, 200);
+      const ed2026Reopened = await (await fetch(url('/api/editions/2026'))).json();
+      assert.equal(ed2026Reopened.status, 'active');
+
+      // Cross into 2028-01-01 00:00:01 CET -> 2027 auto-closes automatically
+      fakeNow = new Date('2027-12-31T23:00:01Z');
+      summaries = await (await fetch(url('/api/editions'))).json();
+      assert.equal(statusMap(summaries)[2027], 'finished');
+      assert.equal(statusMap(summaries)[2028], 'draft');
+
+      // Cross into 2029-01-01 00:00:01 CET -> 2028 auto-closes too
+      fakeNow = new Date('2028-12-31T23:00:01Z');
+      summaries = await (await fetch(url('/api/editions'))).json();
+      assert.equal(statusMap(summaries)[2028], 'finished');
+    } finally {
+      await new Promise((resolve) => timedServer.close(resolve));
+      timedApp.locals.db.close();
     }
   });
 });

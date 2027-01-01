@@ -26,7 +26,10 @@ function makeCandidates(prefix, count = 15) {
 }
 
 async function startServer() {
-  const app = createApp({ dbPath: ':memory:' });
+  const app = createApp({
+    dbPath: ':memory:',
+    now: () => new Date('2026-06-15T12:00:00Z'),
+  });
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
