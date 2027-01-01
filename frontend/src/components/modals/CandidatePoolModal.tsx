@@ -1,11 +1,18 @@
-import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   AlertTriangle,
-  ArrowDown,
-  ArrowUp,
   CheckCircle2,
   ClipboardPaste,
   Crown,
+  GripVertical,
   Plus,
   Sparkles,
   Trash2,
@@ -34,6 +41,40 @@ function stripLeadingMarker(line: string): string {
     .trim();
 }
 
+export function reorderList<T>(
+  items: readonly T[],
+  fromIndex: number,
+  toIndex: number,
+): T[] {
+  if (
+    fromIndex === toIndex ||
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= items.length ||
+    toIndex >= items.length
+  ) {
+    return [...items];
+  }
+  const copy = [...items];
+  const [moved] = copy.splice(fromIndex, 1);
+  copy.splice(toIndex, 0, moved);
+  return copy;
+}
+
+interface CandidateItem {
+  id: number;
+  name: string;
+}
+
+interface DragState {
+  pointerId: number;
+  index: number;
+  anchorY: number;
+  offsetY: number;
+}
+
+const LIST_GAP_PX = 6; // Tailwind space-y-1.5
+
 export function CandidatePoolModal({
   edition,
   participant,
@@ -44,12 +85,19 @@ export function CandidatePoolModal({
   const required = edition.rules.candidatePoolSize || 15;
   const picksCount = edition.rules.picksCount || 8;
 
-  const [candidates, setCandidates] = useState<string[]>(() =>
-    (participant.candidatePool ?? [])
-      .map((c) => c.trim())
-      .filter(Boolean)
-      .slice(0, required),
+  const nextItemIdRef = useRef(1);
+  const makeItems = (names: readonly string[]): CandidateItem[] =>
+    names.map((name) => ({ id: nextItemIdRef.current++, name }));
+
+  const [items, setItems] = useState<CandidateItem[]>(() =>
+    makeItems(
+      (participant.candidatePool ?? [])
+        .map((c) => c.trim())
+        .filter(Boolean)
+        .slice(0, required),
+    ),
   );
+  const candidates = useMemo(() => items.map((item) => item.name), [items]);
   const [provisionalCaptain, setProvisionalCaptain] = useState<string>(() =>
     (participant.provisionalCaptain ?? '').trim(),
   );
@@ -59,6 +107,14 @@ export function CandidatePoolModal({
   const [inlineNotice, setInlineNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const dragRef = useRef<DragState | null>(null);
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    dragRef.current = drag;
+  }, [drag]);
 
   const count = candidates.length;
   const missing = Math.max(0, required - count);
@@ -101,7 +157,7 @@ export function CandidatePoolModal({
       return;
     }
 
-    setCandidates((prev) => [...prev, cleaned]);
+    setItems((prev) => [...prev, { id: nextItemIdRef.current++, name: cleaned }]);
     setNewInput('');
   }
 
@@ -114,17 +170,109 @@ export function CandidatePoolModal({
 
   function moveCandidate(index: number, delta: -1 | 1) {
     const nextIdx = index + delta;
-    if (nextIdx < 0 || nextIdx >= candidates.length) return;
-    setCandidates((prev) => {
-      const copy = [...prev];
-      [copy[index], copy[nextIdx]] = [copy[nextIdx], copy[index]];
-      return copy;
-    });
+    if (nextIdx < 0 || nextIdx >= items.length) return;
+    setItems((prev) => reorderList(prev, index, nextIdx));
+  }
+
+  function handleDragPointerDown(
+    e: ReactPointerEvent<HTMLElement>,
+    index: number,
+  ) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const initial: DragState = {
+      pointerId: e.pointerId,
+      index,
+      anchorY: e.clientY,
+      offsetY: 0,
+    };
+    dragRef.current = initial;
+    setDrag(initial);
+  }
+
+  function handleDragPointerMove(e: ReactPointerEvent<HTMLElement>) {
+    const current = dragRef.current;
+    if (!current || current.pointerId !== e.pointerId) return;
+    e.preventDefault();
+
+    // Auto-scroll the modal container if dragging near its top/bottom edge
+    const scrollParent = listRef.current?.closest('.overflow-y-auto') as HTMLElement | null;
+    if (scrollParent) {
+      const parentRect = scrollParent.getBoundingClientRect();
+      const edge = 48;
+      if (e.clientY < parentRect.top + edge) {
+        scrollParent.scrollTop -= 8;
+      } else if (e.clientY > parentRect.bottom - edge) {
+        scrollParent.scrollTop += 8;
+      }
+    }
+
+    let nextIndex = current.index;
+    let nextAnchorY = current.anchorY;
+
+    if (nextIndex > 0) {
+      const prevEl = itemRefs.current[nextIndex - 1];
+      if (prevEl) {
+        const prevRect = prevEl.getBoundingClientRect();
+        if (e.clientY < prevRect.top + prevRect.height * 0.55) {
+          nextAnchorY -= prevRect.height + LIST_GAP_PX;
+          const from = nextIndex;
+          nextIndex -= 1;
+          setItems((prev) => reorderList(prev, from, nextIndex));
+        }
+      }
+    }
+
+    if (nextIndex === current.index && nextIndex < items.length - 1) {
+      const nextEl = itemRefs.current[nextIndex + 1];
+      if (nextEl) {
+        const nextRect = nextEl.getBoundingClientRect();
+        if (e.clientY > nextRect.top + nextRect.height * 0.45) {
+          nextAnchorY += nextRect.height + LIST_GAP_PX;
+          const from = nextIndex;
+          nextIndex += 1;
+          setItems((prev) => reorderList(prev, from, nextIndex));
+        }
+      }
+    }
+
+    const updated: DragState = {
+      pointerId: current.pointerId,
+      index: nextIndex,
+      anchorY: nextAnchorY,
+      offsetY: e.clientY - nextAnchorY,
+    };
+    dragRef.current = updated;
+    setDrag(updated);
+  }
+
+  function handleDragPointerEnd(e: ReactPointerEvent<HTMLElement>) {
+    const current = dragRef.current;
+    if (!current || current.pointerId !== e.pointerId) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragRef.current = null;
+    setDrag(null);
+  }
+
+  function handleHandleKeyDown(
+    e: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      moveCandidate(index, -1);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      moveCandidate(index, 1);
+    }
   }
 
   function removeCandidate(index: number) {
-    const removed = candidates[index];
-    setCandidates((prev) => prev.filter((_, idx) => idx !== index));
+    const removed = items[index]?.name;
+    setItems((prev) => prev.filter((_, idx) => idx !== index));
     if (removed && normalizeText(removed) === normalizeText(provisionalCaptain)) {
       setProvisionalCaptain('');
     }
@@ -166,7 +314,7 @@ export function CandidatePoolModal({
       if (deduped.length >= required) break;
     }
 
-    setCandidates(deduped);
+    setItems(makeItems(deduped));
     if (
       provisionalCaptain &&
       !deduped.some((c) => normalizeText(c) === normalizeText(provisionalCaptain))
@@ -219,7 +367,7 @@ export function CandidatePoolModal({
           ? `Mis ${required} candidatos · ${edition.year}`
           : `Candidatos de ${participant.name} · ${edition.year}`
       }
-      subtitle={`Ordénalos del #1 (más deseado) al #${required}. El sorteo serpiente te asignará ${picksCount} sin repetidos.`}
+      subtitle={`Arrastra para ordenarlos del #1 (más deseado) al #${required}. El sorteo serpiente te asignará ${picksCount} sin repetidos.`}
       maxWidthClass="max-w-xl"
       onClose={onClose}
       footer={
@@ -388,7 +536,7 @@ export function CandidatePoolModal({
               <button
                 type="button"
                 onClick={() => {
-                  setCandidates([]);
+                  setItems([]);
                   setProvisionalCaptain('');
                   setInlineNotice(null);
                 }}
@@ -450,112 +598,152 @@ export function CandidatePoolModal({
             </p>
           </div>
         ) : (
-          <ol className="space-y-1.5">
-            {candidates.map((candidate, idx) => {
-              const rank = idx + 1;
-              const isPrimaryZone = rank <= picksCount;
-              const isDup = duplicateKeys.has(normalizeText(candidate));
-              const isProvisionalCap =
-                Boolean(provisionalCaptain) &&
-                normalizeText(provisionalCaptain) === normalizeText(candidate);
+          <div className="space-y-1.5">
+            <p className="flex items-center gap-1.5 px-1 text-[11px] text-zinc-500">
+              <GripVertical className="h-3.5 w-3.5 text-zinc-500" />
+              <span>Mantén y arrastra para cambiar el orden de prioridad</span>
+            </p>
+            <ol
+              ref={listRef}
+              className={`space-y-1.5 ${drag ? 'select-none' : ''}`}
+            >
+              {items.map((item, idx) => {
+                const candidate = item.name;
+                const rank = idx + 1;
+                const isPrimaryZone = rank <= picksCount;
+                const isDup = duplicateKeys.has(normalizeText(candidate));
+                const isProvisionalCap =
+                  Boolean(provisionalCaptain) &&
+                  normalizeText(provisionalCaptain) === normalizeText(candidate);
+                const isDragging = drag?.index === idx;
 
-              return (
-                <li
-                  key={`${rank}-${candidate}`}
-                  className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 transition ${
-                    isDup
-                      ? 'border-rose-500/45 bg-rose-500/10'
-                      : isProvisionalCap
-                        ? 'border-[#e5b869]/45 bg-[#e5b869]/[0.08]'
-                        : isPrimaryZone
-                          ? 'border-[#e5b869]/20 bg-[#151722]'
-                          : 'border-white/[0.07] bg-[#0e1017]'
-                  }`}
-                >
-                  <span
-                    className={`flex h-7 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${
-                      rank === 1
-                        ? 'bg-[#e5b869]/25 text-[#f3d497]'
-                        : isPrimaryZone
-                          ? 'bg-white/[0.07] text-zinc-200'
-                          : 'bg-white/[0.03] text-zinc-500'
+                return (
+                  <li
+                    key={item.id}
+                    ref={(el) => {
+                      itemRefs.current[idx] = el;
+                    }}
+                    style={
+                      isDragging
+                        ? {
+                            transform: `translate3d(0, ${drag.offsetY}px, 0) scale(1.015)`,
+                          }
+                        : undefined
+                    }
+                    className={`relative flex items-center gap-2 rounded-xl border px-2 py-2 ${
+                      isDragging
+                        ? 'z-30 border-[#e5b869]/70 bg-[#1c1f2e] shadow-[0_14px_32px_rgba(0,0,0,0.6)] ring-1 ring-[#e5b869]/40'
+                        : 'transition-[background-color,border-color,box-shadow] duration-150'
+                    } ${
+                      !isDragging && isDup
+                        ? 'border-rose-500/45 bg-rose-500/10'
+                        : !isDragging && isProvisionalCap
+                          ? 'border-[#e5b869]/45 bg-[#e5b869]/[0.08]'
+                          : !isDragging && isPrimaryZone
+                            ? 'border-[#e5b869]/20 bg-[#151722]'
+                            : !isDragging
+                              ? 'border-white/[0.07] bg-[#0e1017]'
+                              : ''
                     }`}
                   >
-                    #{rank}
-                  </span>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-zinc-100">
-                        {candidate}
-                      </span>
-                      {isProvisionalCap && (
-                        <span className="shrink-0 rounded-full bg-[#e5b869]/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#f3d497]">
-                          Cap. prov.
-                        </span>
-                      )}
-                    </div>
-                    {isDup && (
-                      <div className="text-[10px] font-medium text-rose-300">
-                        Repetido en tu lista
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Touch-friendly captain, reorder & remove controls */}
-                  <div className="flex shrink-0 items-center gap-1">
+                    {/* Touch + Mouse Drag Handle */}
                     <button
                       type="button"
-                      onClick={() => toggleProvisionalCaptain(candidate)}
-                      title={
-                        isProvisionalCap
-                          ? 'Quitar capitán provisional'
-                          : 'Marcar como capitán provisional'
-                      }
-                      aria-label={
-                        isProvisionalCap
-                          ? `Quitar ${candidate} como capitán provisional`
-                          : `Marcar ${candidate} como capitán provisional`
-                      }
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg border transition active:scale-95 sm:h-8 sm:w-8 ${
-                        isProvisionalCap
-                          ? 'border-[#e5b869]/60 bg-[#e5b869]/20 text-[#e5b869]'
-                          : 'border-white/[0.08] bg-[#0a0a0d] text-zinc-500 hover:border-[#e5b869]/40 hover:text-[#f3d497]'
+                      onPointerDown={(e) => handleDragPointerDown(e, idx)}
+                      onPointerMove={handleDragPointerMove}
+                      onPointerUp={handleDragPointerEnd}
+                      onPointerCancel={handleDragPointerEnd}
+                      onKeyDown={(e) => handleHandleKeyDown(e, idx)}
+                      title="Arrastrar para reordenar"
+                      aria-label={`Arrastrar ${candidate} (posición #${rank}). Usa las flechas del teclado para moverlo`}
+                      className={`flex h-10 w-8 shrink-0 touch-none items-center justify-center rounded-lg text-zinc-500 transition sm:h-8 sm:w-7 ${
+                        isDragging
+                          ? 'cursor-grabbing text-[#f3d497]'
+                          : 'cursor-grab hover:bg-white/[0.05] hover:text-zinc-200 active:cursor-grabbing'
                       }`}
                     >
-                      <Crown className="h-3.5 w-3.5" />
+                      <GripVertical className="h-4 w-4" />
                     </button>
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => moveCandidate(idx, -1)}
-                      aria-label={`Subir ${candidate}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0a0a0d] text-zinc-300 transition hover:border-[#e5b869]/45 hover:text-[#f3d497] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 sm:h-8 sm:w-8"
+
+                    <span
+                      className={`flex h-7 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold tabular-nums ${
+                        rank === 1
+                          ? 'bg-[#e5b869]/25 text-[#f3d497]'
+                          : isPrimaryZone
+                            ? 'bg-white/[0.07] text-zinc-200'
+                            : 'bg-white/[0.03] text-zinc-500'
+                      }`}
                     >
-                      <ArrowUp className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === candidates.length - 1}
-                      onClick={() => moveCandidate(idx, 1)}
-                      aria-label={`Bajar ${candidate}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0a0a0d] text-zinc-300 transition hover:border-[#e5b869]/45 hover:text-[#f3d497] active:scale-95 disabled:cursor-not-allowed disabled:opacity-30 sm:h-8 sm:w-8"
+                      #{rank}
+                    </span>
+
+                    <div
+                      onPointerDown={(e) => {
+                        if (e.pointerType === 'mouse') {
+                          handleDragPointerDown(e, idx);
+                        }
+                      }}
+                      onPointerMove={handleDragPointerMove}
+                      onPointerUp={handleDragPointerEnd}
+                      onPointerCancel={handleDragPointerEnd}
+                      className={`min-w-0 flex-1 ${
+                        isDragging ? 'cursor-grabbing' : 'sm:cursor-grab'
+                      }`}
                     >
-                      <ArrowDown className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeCandidate(idx)}
-                      aria-label={`Eliminar ${candidate}`}
-                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0a0a0d] text-zinc-400 transition hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300 active:scale-95 sm:h-8 sm:w-8"
-                    >
-                      <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-sm font-medium text-zinc-100">
+                          {candidate}
+                        </span>
+                        {isProvisionalCap && (
+                          <span className="shrink-0 rounded-full bg-[#e5b869]/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#f3d497]">
+                            Cap. prov.
+                          </span>
+                        )}
+                      </div>
+                      {isDup && (
+                        <div className="text-[10px] font-medium text-rose-300">
+                          Repetido en tu lista
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Touch-friendly captain & remove controls */}
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleProvisionalCaptain(candidate)}
+                        title={
+                          isProvisionalCap
+                            ? 'Quitar capitán provisional'
+                            : 'Marcar como capitán provisional'
+                        }
+                        aria-label={
+                          isProvisionalCap
+                            ? `Quitar ${candidate} como capitán provisional`
+                            : `Marcar ${candidate} como capitán provisional`
+                        }
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg border transition active:scale-95 sm:h-8 sm:w-8 ${
+                          isProvisionalCap
+                            ? 'border-[#e5b869]/60 bg-[#e5b869]/20 text-[#e5b869]'
+                            : 'border-white/[0.08] bg-[#0a0a0d] text-zinc-500 hover:border-[#e5b869]/40 hover:text-[#f3d497]'
+                        }`}
+                      >
+                        <Crown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeCandidate(idx)}
+                        aria-label={`Eliminar ${candidate}`}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-[#0a0a0d] text-zinc-400 transition hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300 active:scale-95 sm:h-8 sm:w-8"
+                      >
+                        <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         )}
       </form>
     </ModalShell>
